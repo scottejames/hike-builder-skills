@@ -21,15 +21,24 @@ hikeBuilder/            <- this repo (public)
   hike-kit/             tools, rules, style spec, templates, worked example
   install.sh
 
-~/hiking/               <- your workspace (private, never pushed)
+~/Projects/hiking/      <- your workspace (private, never pushed)
   .claude/skills/*  -> symlinks to hikeBuilder/skills/*
   hike-kit          -> symlink to hikeBuilder/hike-kit
-  .env                  your API keys (mode 600)
+  .mcp.json             the MCP servers this workspace uses (from templates/mcp.json)
+  .env                  private workspace settings, e.g. the leaders' site (mode 600)
   known-huts.yaml       scout huts you can use
   <hike-name>/          one folder per hike: hike.yaml + its PDFs, GPX, map, photos
 ```
 
-Your keys, huts and hikes stay in the workspace. A `git pull` in this repo updates every workspace linked to it.
+Your huts and hikes stay in the workspace. MCP servers are installed once, centrally, and only switched on where a `.mcp.json` names them:
+
+```
+~/.local/opt/mcp/<server>/   third-party MCP servers (cloned and built)
+~/.local/bin/                refconv-mcp (uv tool install) and mcp-with-env
+~/.config/mcp/.env           MCP API keys (mode 600)
+~/.local/share/mcp/<server>/ files the servers write (Street View images, routes)
+```
+ A `git pull` in this repo updates every workspace linked to it.
 
 ## Install
 
@@ -50,15 +59,15 @@ Your keys, huts and hikes stay in the workspace. A `git pull` in this repo updat
 ### 2. Clone and link into a workspace
 
 ```sh
-git clone https://github.com/scottejames/hike-builder-skills.git ~/projects/hikeBuilder
-~/projects/hikeBuilder/install.sh ~/hiking     # the workspace folder; created if missing
+git clone https://github.com/scottejames/hike-builder-skills.git ~/Projects/hikeBuilder
+~/Projects/hikeBuilder/install.sh ~/Projects/hiking     # the workspace folder; created if missing
 ```
 
-`install.sh` links the skills and kit into the workspace and creates your private `.env` and `known-huts.yaml`. It also checks the requirements. Run it again at any time; it never overwrites your own files.
+`install.sh` links the skills and kit into the workspace and creates your private `.env`, `known-huts.yaml` and `.mcp.json`. It installs `~/.local/bin/mcp-with-env` and creates `~/.config/mcp/.env` if they don't exist yet. It also checks the requirements. Run it again at any time; it never overwrites your own files.
 
 ### 3. Add your API keys
 
-Edit `~/hiking/.env`. This is the only place keys are kept.
+Edit `~/.config/mcp/.env`. This is the only place MCP keys are kept; `mcp-with-env` loads it when Claude Code starts each server.
 
 | Key | Needed for | Get one |
 |---|---|---|
@@ -67,36 +76,38 @@ Edit `~/hiking/.env`. This is the only place keys are kept.
 
 ### 4. Install the MCP servers
 
-Claude Code calls the servers by name, so **register them with exactly the names shown**. Servers that need keys are started through `hike-kit/bin/with-env.sh`, which loads `~/hiking/.env`. Keys never go into `~/.claude.json` or into the server's own folder.
+Install the servers once, centrally. You don't register them with `claude mcp add`: the workspace's `.mcp.json` names them, so they only load when Claude Code runs in the workspace. Keys never go into `.mcp.json`, `~/.claude.json` or a server's own folder.
 
 #### Required
 
-| Name to register | Repository | Used for | API key |
+| Name in `.mcp.json` | Repository | Used for | API key |
 |---|---|---|---|
 | `osm-nic` | [github.com/ni-c/osm-mcp](https://github.com/ni-c/osm-mcp) | Geocoding the start, scout huts near the route (`club=scout`), reverse geocoding, and walking-route cross-checks | none |
 | `refconv` | [github.com/scottejames/RefConvMCP](https://github.com/scottejames/RefConvMCP) | OS grid reference conversion, Street View coverage checks and photos | `GOOGLE_MAPS_API_KEY` |
 
 ```sh
-# osm-nic (published on npm)
-claude mcp add -s user osm-nic -- npx -y osm-mcp
+# osm-nic: clone and build (needs Node.js)
+git clone https://github.com/ni-c/osm-mcp.git ~/.local/opt/mcp/ni-c-osm-mcp
+cd ~/.local/opt/mcp/ni-c-osm-mcp && npm ci && npm run build
 
-# refconv: clone it and follow its README to install (uv), but skip its .env step
-git clone https://github.com/scottejames/RefConvMCP.git ~/projects/mcp/RefConvMCP
-claude mcp add -s user refconv -- ~/hiking/hike-kit/bin/with-env.sh ~/hiking/.env ~/projects/mcp/RefConvMCP/run.sh
+# refconv: install as a command in ~/.local/bin (needs uv)
+uv tool install git+https://github.com/scottejames/RefConvMCP.git
 ```
 
 #### Optional
 
-| Name to register | Repository | Used for | API key |
+| Name in `.mcp.json` | Repository | Used for | API key |
 |---|---|---|---|
 | `os-maps` | [github.com/mgrinstein/os-maps-mcp](https://github.com/mgrinstein/os-maps-mcp) | Ordnance Survey place-name search for UK villages, farms and hills | `OS_API_KEY` |
 
 ```sh
-git clone https://github.com/mgrinstein/os-maps-mcp.git ~/projects/mcp/os-maps-mcp
-# install its dependencies into ~/projects/mcp/os-maps-mcp/.venv as its README describes, then:
-claude mcp add -s user os-maps -- ~/hiking/hike-kit/bin/with-env.sh ~/hiking/.env \
-    ~/projects/mcp/os-maps-mcp/.venv/bin/python ~/projects/mcp/os-maps-mcp/server.py
+git clone https://github.com/mgrinstein/os-maps-mcp.git ~/.local/opt/mcp/os-maps-mcp
+cd ~/.local/opt/mcp/os-maps-mcp
+uv venv --python 3.12 .venv
+uv pip install --python .venv/bin/python "mcp[cli]<2" httpx python-dotenv pyproj
 ```
+
+If you skip it, delete the `os-maps` entry from your workspace `.mcp.json`.
 
 #### Not needed
 
@@ -105,18 +116,18 @@ These were tried during development. The skills don't depend on them:
 - **[vemonet/openroute-mcp](https://github.com/vemonet/openroute-mcp):** foot-hiking routing works, but each call returns about 25k tokens and `search_pois` fails. The kit's own router replaces it.
 - **[jagan-shanmugam/open-streetmap-mcp](https://github.com/jagan-shanmugam/open-streetmap-mcp):** its OSRM "foot" routing returns car routes. Its Overpass calls also fail with HTTP 406 because they send no User-Agent.
 
-Run `claude mcp list` to check that the servers show **Connected**.
+Start Claude Code in the workspace once and approve the servers in `.mcp.json` when asked. Then `claude mcp list` (run in the workspace) should show them **Connected**.
 
 ### 5. Use it
 
 ```sh
-cd ~/hiking && claude
+cd ~/Projects/hiking && claude
 > /planAHike
 > /documentMyHike <hike-name>
 > /publishHikes                # optional: update the leaders' website
 ```
 
-To try the worked example, copy `hike-kit/examples/ditchling-stanmer.yaml` to `~/hiking/ditchling-stanmer/hike.yaml` and run `/documentMyHike ditchling-stanmer`.
+To try the worked example, copy `hike-kit/examples/ditchling-stanmer.yaml` to `~/Projects/hiking/ditchling-stanmer/hike.yaml` and run `/documentMyHike ditchling-stanmer`.
 
 ## Data sources and licences
 

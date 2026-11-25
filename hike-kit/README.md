@@ -25,7 +25,7 @@ The tools, rules and templates behind the **/planAHike** and **/documentMyHike**
 | `preview.py DIR candidate.yaml --open` | 2-page route preview PDF (table, breaches, pre-walk checks, map) shown before any route decision |
 | `osgb.py LAT,LON` | 6-figure OS grid reference |
 | `build_docs.py DIR [--check] [--refresh-osm]` | Re-routes from `hike.yaml`, validates it, and builds all outputs |
-| `bin/with-env.sh ENV_FILE CMD...` | Starts an MCP server with keys from your workspace `.env` (see `env.example`) |
+| `bin/mcp-with-env CMD...` | Starts an MCP server with keys from `~/.config/mcp/.env` (see `mcp.env.example`); `install.sh` copies it to `~/.local/bin` |
 
 ## Rebuilding a hike by hand
 

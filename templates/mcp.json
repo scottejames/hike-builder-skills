@@ -1,0 +1,27 @@
+{
+  "mcpServers": {
+    "refconv": {
+      "command": "${HOME}/.local/bin/mcp-with-env",
+      "args": [
+        "${HOME}/.local/bin/refconv-mcp"
+      ],
+      "env": {
+        "MCP_WORKDIR": "${HOME}/.local/share/mcp/refconv",
+        "REFCONV_OUTPUT_DIR": "${HOME}/.local/share/mcp/refconv/streetview_images"
+      }
+    },
+    "os-maps": {
+      "command": "${HOME}/.local/bin/mcp-with-env",
+      "args": [
+        "${HOME}/.local/opt/mcp/os-maps-mcp/.venv/bin/python",
+        "${HOME}/.local/opt/mcp/os-maps-mcp/server.py"
+      ]
+    },
+    "osm-nic": {
+      "command": "node",
+      "args": [
+        "${HOME}/.local/opt/mcp/ni-c-osm-mcp/dist/index.js"
+      ]
+    }
+  }
+}

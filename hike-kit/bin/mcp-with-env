@@ -1,0 +1,14 @@
+#!/bin/sh
+# Start an MCP server with API keys loaded from ~/.config/mcp/.env.
+#   mcp-with-env COMMAND [ARGS...]
+# Optional environment (set in a project's .mcp.json "env"):
+#   MCP_ENV_FILE  another keys file (default ~/.config/mcp/.env)
+#   MCP_WORKDIR   directory to run the server in (created if missing)
+# Keys stay out of .mcp.json and ~/.claude.json.
+set -e
+ENV_FILE="${MCP_ENV_FILE:-$HOME/.config/mcp/.env}"
+if [ ! -f "$ENV_FILE" ]; then echo "mcp-with-env: $ENV_FILE not found" >&2; exit 1; fi
+if [ $# -eq 0 ]; then echo "usage: mcp-with-env COMMAND [ARGS...]" >&2; exit 2; fi
+set -a; . "$ENV_FILE"; set +a
+if [ -n "$MCP_WORKDIR" ]; then mkdir -p "$MCP_WORKDIR"; cd "$MCP_WORKDIR"; fi
+exec "$@"
