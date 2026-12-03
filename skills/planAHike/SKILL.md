@@ -32,7 +32,6 @@ Write the answers into a draft `brief` right away, so a crash loses nothing: `<s
 **MCP notes:**
 - Use osm-nic `route` with profile foot to cross-check.
 - Use refconv for grid refs and Street View.
-- Avoid openroute: one call returns about 25k tokens, and `search_pois` is broken.
 - Avoid osm `get_route_directions`: it returns car routes, even for foot.
 
 ## 3. Design candidate routes

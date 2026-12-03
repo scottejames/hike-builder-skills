@@ -1,6 +1,6 @@
 ---
 name: documentMyHike
-description: Build the documentation for a planned scout hike from <workspace>/<slug>/hike.yaml - leader pack PDF, team card, GPX, map and optional Street View photos - following hike-kit/documentation-style.md.
+description: Build the documentation for a planned scout hike from <workspace>/<slug>/hike.yaml - leader pack PDF, team card, risk assessment PDF, staffing sheet, GPX, map and optional Street View photos - following hike-kit/documentation-style.md.
 argument-hint: "<hike folder, e.g. ditchling-stanmer>"
 disable-model-invocation: true
 ---
@@ -35,7 +35,7 @@ Each location needs 4 images in `<slug>/streetview/` named `<prefix>_h000.jpg`, 
 
 ## 4. Build
 
-Run `python3 hike-kit/tools/build_docs.py <slug>`. It writes the map, GPX, leader pack PDF and team card PDF. Read its output:
+Run `python3 hike-kit/tools/build_docs.py <slug>`. It writes the map, GPX, leader pack PDF, team card PDF, risk assessment PDF and staffing sheet. Read its output:
 
 - **"OVERFLOW" for a section:** shorten that section's text in the YAML and rebuild. Don't add pages.
 - **Wrong page count:** the leader pack should have 5 pages, or 4 without Street View.
