@@ -17,6 +17,7 @@ Read `hike-kit/rules.md`, `known-huts.yaml` (in the workspace; create it from `h
 Use AskUserQuestion, at most 4 questions per call. Offer sensible options; the user can always type their own answer. Skip anything the user already told you.
 
 - **Round 1:** area or start place; distance (offer the section's range from `section_defaults`); circular or linear; section (Scouts 10–14, Cubs, Explorers).
+- **Round 2:** Street View checkpoint photos for the leader pack (yes is the default; Google bills about 4 images per location); number of teams and start interval (default 8 teams, 10 min apart, so the pack shows closing times). Never assume these: record the answers in `brief.streetview` and `teams`.
 - If `known-huts.yaml` is empty and huts would help, ask whether the user has access to any huts in the area and add them to `known-huts.yaml` once confirmed.
 
 Write the answers into a draft `brief` right away, so a crash loses nothing: `<slug>/hike.yaml` holding only `hike` and `brief`.
@@ -76,10 +77,10 @@ Follow `hike-kit/hike-template.yaml`, with `hike-kit/examples/ditchling-stanmer.
   - Write each road crossing as "**Cross <road> together**".
 - **Road crossings (rule 23):** add one `road_crossings` entry per ROAD CONTACT, with `supervised_by` set to the checkpoint within `crossing_cover_m` or a marshal. Add a `marshals` entry (id M1, M2 …, lat/lon/km from the route, grid ref from `osgb.py`, where to park) for each crossing no checkpoint covers. Name the supervisor in the crossing's direction row.
 - **Leader notes:** add one entry per shared or foot-only checkpoint. For shared checkpoints, say how to tell the visits apart by arrival direction, and which grid ref to give.
-- **Other sections:** fill in safety (name every road crossing), kit, emergency (nearest A&E), team-card safety in plain words, and `route.verification`. Mark anything unverified "check on the day".
+- **Other sections:** fill in safety (name every road crossing), kit, emergency (nearest A&E, plus the nearest minor injuries unit or urgent treatment centre open at weekends), team-card safety in plain words, and `route.verification`. Mark anything unverified "check on the day".
 - **Risk assessment:** add a `risk_assessment:` section with this route's own hazards in `route_risks` (roads, water, railways, foot-only checkpoints, exposure, livestock and so on) and route notes in `changes`. documentMyHike reviews it again.
 - **Staffing:** leave `outputs.staffing` true. documentMyHike writes `<slug>_staffing.md`: one person per checkpoint and per crossing marshal, plus leader in charge, booking-in (who also runs the start) and finish. Each extra marshal is one more person, so say the headcount when you show the preview.
-- **Street View:** set `streetview.enabled` from the brief. If it's enabled, add one `locations` entry per distinct place, with `prefix` set and `date`/`source` left blank for documentMyHike to fill in.
+- **Street View:** set `streetview.enabled` from the brief (the user's Round 2 answer, never a guess). If it's enabled, add one `locations` entry per distinct place, with `prefix` set and `date`/`source` left blank for documentMyHike to fill in.
 
 ## 6. Validate and hand over
 

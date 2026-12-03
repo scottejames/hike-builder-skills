@@ -90,8 +90,9 @@ safety: []                   # leader pack; name each road crossing and who supe
 kit: []                      # leader pack and team card
 
 emergency:
-  hospital: <nearest A&E>
-  extra: []
+  hospital: <nearest A&E, ending "(A&E)">
+  extra:
+    - "Nearest minor injuries unit: <name, road, town> (check opening hours on the day)."
 
 team_card:
   safety: []                 # in plain words for 10–14 year olds, with no place names
