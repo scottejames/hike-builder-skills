@@ -41,6 +41,12 @@ python3 hike-kit/tools/build_docs.py <slug>
 
 Map tiles are cached in `hike-kit/.tilecache/`. The cache is safe to delete.
 
+## Tests
+
+```
+python3 -m unittest discover -s hike-kit/tests
+```
+
 ## Worked example
 
 `examples/ditchling-stanmer.yaml` is a complete 9.4 km hike on the South Downs. To build it, copy it to `<workspace>/ditchling-stanmer/hike.yaml` and run `build_docs.py ditchling-stanmer`. The OSM cache is fetched automatically. Street View is enabled in the example, so either fetch the photos with /documentMyHike or set `streetview.enabled: false`.

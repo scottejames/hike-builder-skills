@@ -25,7 +25,7 @@ This file defines exactly what **documentMyHike** produces and how it's written.
    - **Road crossings box:** every significant road crossing with grid ref, km, who supervises it (checkpoint leader or marshal), the marshal's in-place time and parking (rule 23).
    - **Verification box:** one orange box saying how the route was checked and what still needs checking on the day.
 2. **Leg directions.** One page if it fits at 8.2 pt or larger, otherwise two pages (the pack then has 6 pages). One table per leg, with columns Point · Grid ref · km · Instruction. Each leg heading reads "Leg n: FROM → TO · x.x km · nn min · effort".
-3. **Map.** The full-page map, with a caption naming each marker.
+3. **Map.** The full-page map, with a caption naming each marker. A map more than twice as wide as it is tall (a long linear route) is turned sideways, and the caption says "NORTH is to the LEFT".
 4. **Safety, kit, emergency, opening and closing times, checkpoint log.** Two columns. Safety, kit and emergency go on the left. Opening and closing times and the log go on the right.
 5. **Street View photos.** One row per location: 4 images, looking N, E, S and W, each row with a title and the capture date and source. This page is included only when `streetview.enabled` is true.
 

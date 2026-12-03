@@ -503,13 +503,22 @@ def _wrap(d, text, font, width):
         else: lines.append(cur); cur = w
     return lines + [cur] if cur else lines
 
+def fit_map(w, h, box_w, box_h):
+    """(turn, scale) for a w x h map in a portrait box: turn only a long strip (over 2:1) and only if it grows."""
+    upright = min(box_w/w, box_h/h); turned = min(box_w/h, box_h/w)
+    return (True, turned) if w > 2*h and turned > upright else (False, upright)
+
 def map_page(map_png, caption, title, out):
     pg = Image.new("RGB", A4, "white"); d = ImageDraw.Draw(pg); M = 70
     d.text((M, M), title, fill=GREEN, font=_f(FB, 34))
     d.line((M, M+48, A4[0]-M, M+48), fill=GREEN, width=3)
-    capf = _f(FR, 22); cap = _wrap(d, caption, capf, A4[0]-2*M)
+    im = Image.open(map_png); capf = _f(FR, 22)
+    turn, _ = fit_map(im.width, im.height, A4[0]-2*M, A4[1]-2*M-150)   # decide before the caption grows
+    if turn:   # a long linear route: turn the map anticlockwise, so the reader turns the page clockwise
+        im = im.rotate(90, expand=True); caption += " Map turned sideways: NORTH is to the LEFT."
+    cap = _wrap(d, caption, capf, A4[0]-2*M)
     top, bottom = M+70, A4[1]-M-len(cap)*30-10
-    im = Image.open(map_png); sc = min((A4[0]-2*M)/im.width, (bottom-top)/im.height)
+    sc = min((A4[0]-2*M)/im.width, (bottom-top)/im.height)
     im = im.resize((int(im.width*sc), int(im.height*sc)), Image.LANCZOS)
     pg.paste(im, ((A4[0]-im.width)//2, top)); d.rectangle(((A4[0]-im.width)//2, top, (A4[0]+im.width)//2, top+im.height), outline="black", width=2)
     y = top + im.height + 14
