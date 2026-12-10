@@ -11,7 +11,6 @@ hike:
   area: <e.g. South Downs, East Sussex>
   section: Scouts            # Scouts | Cubs | Explorers  (picks pace defaults from rules.md)
   date: null                 # "2027-03-14" or null
-  map: <OS Explorer sheet, e.g. OS Explorer OL11 Brighton & Hove>
   type: circular             # circular | linear
 
 brief:                       # every interview answer, kept as given
@@ -97,8 +96,6 @@ road_crossings: []           # rule 23: one entry per significant road contact t
 #  - {road: ..., grid_ref: ..., lat: ..., lon: ..., km: ..., no_crossing: "pavement on the same side throughout; check on the pre-walk"}
 
 safety: []                   # leader pack; name each road crossing and who supervises it
-kit: []                      # leader pack and team card
-
 emergency:
   hospital: <nearest A&E, ending "(A&E)">
   extra:
@@ -139,5 +136,6 @@ outputs:
   signs: true                  # <slug>_signs.pdf: walk-to grid reference signs, one per leg
   checkpoint_briefing: true    # <slug>_checkpoint_briefing.pdf: staff briefing + a page per checkpoint and marshal
   lic_pack: true               # <slug>_lic_pack.pdf: contacts, safety plan, who calls whom, search log
+  kit_list: true               # <slug>_kit_list.pdf: the standard kit list (boilerplate/kit-list.md); no per-hike kit
   staffing: true               # <slug>_staffing.md: who is needed where; you fill in names (kept on rebuild)
   prewalk: true                # <slug>_prewalk.md + .pdf: what to find out on the pre-walk; you fill in answers (kept on rebuild)

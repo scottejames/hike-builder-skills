@@ -8,7 +8,6 @@ hike:
   area: South Downs, East Sussex
   section: Scouts
   date: null
-  map: OS Explorer OL11 Brighton & Hove
   type: circular
 
 brief:                      # planAHike interview answers, kept verbatim
@@ -189,14 +188,6 @@ safety:
   - "**Mud:** the woodland tracks in Stanmer Great Wood get very muddy in winter. Everyone needs boots."
   - "**Weather:** the ridge is exposed, so expect it to be colder and windier than in Brighton."
   - Livestock graze on the downs. Close gates, and keep calm, quiet and together.
-
-kit:
-  - Walking boots, warm layers, and a waterproof jacket and trousers
-  - Hat and gloves (in season)
-  - Packed lunch, snacks and at least 1 litre of water
-  - Personal first aid and medication
-  - Map (OS Explorer OL11), compass, whistle and the team card
-  - A charged phone with the leaders' numbers saved
 
 emergency:
   hospital: Royal Sussex County Hospital, Eastern Road, Brighton

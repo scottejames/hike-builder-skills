@@ -17,6 +17,7 @@ Writes into HIKE_DIR (see hike-kit/documentation-style.md):
   <slug>_leader_pack.pdf, <slug>_team_card.pdf, <slug>_risk_assessment.pdf (when the
   workspace has risk-assessment.yaml; see risk_assessment.py),
   <slug>_staffing.md (editable: names typed into it are kept; see staffing.py),
+  <slug>_kit_list.pdf (the standard kit list from boilerplate/kit-list.md; see kit_list.py),
   <slug>_prewalk.md and .pdf (what to find out on the pre-walk; answers typed into the .md are kept; see prewalk.py),
   <slug>_signs.pdf (walk-to grid reference signs, one per leg),
   <slug>_checkpoint_briefing.pdf (staff briefing + a page per checkpoint and marshal, from boilerplate/; see briefing.py),
@@ -302,13 +303,21 @@ def cellp(t):
 def gr(g):
     return f'<span class="gr">{g.replace(" ", "&nbsp;")}</span>'
 
+def os_maps(h, E):
+    """The OS Explorer sheet(s) for the route, e.g. 'OS Explorer OL11 Brighton & Hove': looked up from
+    the routed track (set in main) or, without one, from the hike's points. Never typed in."""
+    if not E.get("os_maps"):
+        import os_sheets
+        E["os_maps"] = os_sheets.text(os_sheets.for_hike(h))
+    return E["os_maps"]
+
 def summary_line(h, E):
     cps = h["checkpoints"]; tot = cps[-1]["km"]; r = h["route"]; tc = toilet_cp(h)
     bits = [h["hike"].get("area", ""), f"{tot:.1f} km ({tot/1.609344:.1f} miles) {h['hike'].get('type', 'circular')}"]
     if r.get("bridleway_pct") is not None: bits.append(f"{r['bridleway_pct']}% bridleway")
     if r.get("road_statement"): bits.append(r["road_statement"])
     if tc: bits.append(f"toilets at {tc['id']} ({100*tc['km']/tot:.0f}% of the way)")
-    if h["hike"].get("map"): bits.append(f"Map: {h['hike']['map']}")
+    bits.append(f"Map: {os_maps(h, E)}")
     if h["hike"].get("date"): bits.append(f"Date: {h['hike']['date']}")
     return " · ".join(md(b) for b in bits if b)
 
@@ -375,10 +384,12 @@ def page_legs(h, E, T, break_before=None):
     return cellp("\n".join(o))
 
 def page_safety(h, E, T, staff=None):
+    import kit_list  # imported here: it imports this module (via briefing)
     staff = staff or {}
     teams = E["teams"]; start = teams.get("first_start"); P = E["pace"]; C = cpmap(h)
     L = ['<h2 style="margin-top:0">Safety notes</h2><ul>' + "".join(f"<li>{md(s)}</li>" for s in h.get("safety", [])) + "</ul>",
-         '<h2>Kit list</h2><ul>' + "".join(f"<li>{md(s)}</li>" for s in h.get("kit", [])) + "</ul>"]
+         '<h2>Kit list</h2><ul>' + "".join(f"<li>{md(s)}</li>" for s in kit_list.summary_items(h, os_maps(h, E))) + "</ul>"
+         + f'<p>Full kit list: {html.escape(h["hike"]["slug"])}_kit_list.pdf</p>']
     em = h.get("emergency") or {}
     eml = ["<b>Emergency: 999 or 112.</b> Give the grid reference of the last checkpoint you passed.",
            "The <b>OS Locate</b> or <b>what3words</b> app gives your exact position."]
@@ -437,6 +448,7 @@ def page_safety(h, E, T, staff=None):
             + "\n".join(L) + '</td><td width="50%" valign="top">' + "\n".join(R) + "</td></tr></tbody></table>")
 
 def team_card(h, E, emergency=""):
+    import kit_list  # imported here: it imports this module (via briefing)
     cps = h["checkpoints"]; s = cps[0]; n = len(cps) - 2
     tc = h.get("team_card") or {}
     safety = tc.get("safety") or ["You will cross roads. Stop, gather the whole team, and cross together.",
@@ -452,7 +464,7 @@ def team_card(h, E, emergency=""):
         '<h2>Your log</h2><table width="100%" border="1" cellspacing="0" cellpadding="4">'
         '<tr><th width="10%">CP</th><th width="30%">Grid ref given to you</th><th>Time in</th><th>Time out</th><th width="18%">Leader initials</th></tr>' + rows + "</table>",
         '<table width="100%" border="0" cellspacing="0" cellpadding="0"><tr><td width="50%" valign="top" style="padding-right:4mm">',
-        '<h2>Kit</h2><ul>' + "".join(f"<li>{md(k)}</li>" for k in h.get("kit", [])) + "</ul>",
+        '<h2>Kit</h2><ul>' + "".join(f"<li>{md(k)}</li>" for k in kit_list.summary_items(h, os_maps(h, E))) + "</ul>",
         '</td><td width="50%" valign="top">',
         '<h2>Stay safe</h2><ul>' + "".join(f"<li>{md(k)}</li>" for k in safety) + "</ul>",
         '</td></tr></table>',
@@ -685,6 +697,8 @@ def main():
     a = ap.parse_args(); hd = os.path.abspath(a.hike_dir)
     h = yaml.safe_load(open(os.path.join(hd, "hike.yaml"))); S = load_settings(); E = merged(h, S)
     R = get_route(h, hd, E, S, a.refresh_osm)
+    import os_sheets
+    E["os_maps"] = os_sheets.text(os_sheets.for_hike(h, track=[tuple(p) for p in R["track"]]))
     err, warn = check(h, hd, E, R)
     import risk_assessment as RA  # imported here: it imports this module
     ra_base = RA.load_base(hd); e2, w2 = RA.check(h, ra_base); err += e2; warn += w2
@@ -695,6 +709,10 @@ def main():
         except Exception as e:  # bad hike data shows up in the errors above; don't hide them
             e3, w3 = [f"checkpoint briefing: {e!r}"], []
         err += e3; warn += w3
+    import kit_list
+    e5, w5 = kit_list.check(h, E["os_maps"]); err += e5; warn += w5
+    if (h.get("hike") or {}).get("map"):
+        warn.append(f"hike.map is no longer used: the map sheets come from the route ({E['os_maps']}); delete it")
     import lic_pack
     if (h.get("outputs") or {}).get("lic_pack", True):
         try:
@@ -764,6 +782,10 @@ def main():
             out = os.path.join(hd, f"{slug}_checkpoint_briefing.pdf")
             n, want, bfs = briefing.build(h, E, T, marshal_timings(h, E), staff, R, out, tmp, emergency)
             print("wrote", out, f"({n} pages, {bfs}pt)" + ("" if n == want else f" WARNING: expected {want}, one per section"))
+        if O.get("kit_list", True):
+            out = os.path.join(hd, f"{slug}_kit_list.pdf")
+            n, _, kfs = kit_list.build(h, E["os_maps"], out, tmp)
+            print("wrote", out, f"({n} page{'s' if n != 1 else ''}, {kfs}pt)" + ("" if n == 1 else " WARNING: expected 1 page"))
         if O.get("lic_pack", True):
             out = os.path.join(hd, f"{slug}_lic_pack.pdf")
             n, want, lfs = lic_pack.build(h, hd, E, T, marshal_timings(h, E), out, tmp)

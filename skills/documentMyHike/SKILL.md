@@ -1,6 +1,6 @@
 ---
 name: documentMyHike
-description: Build the documentation for a planned scout hike from <workspace>/<slug>/hike.yaml - leader pack PDF, team card, walk-to signs, checkpoint briefing, leader-in-charge pack, risk assessment PDF, staffing sheet, pre-walk sheet, GPX, map and optional Street View photos - following hike-kit/documentation-style.md.
+description: Build the documentation for a planned scout hike from <workspace>/<slug>/hike.yaml - leader pack PDF, team card, walk-to signs, checkpoint briefing, leader-in-charge pack, kit list, risk assessment PDF, staffing sheet, pre-walk sheet, GPX, map and optional Street View photos - following hike-kit/documentation-style.md.
 argument-hint: "<hike folder, e.g. ditchling-stanmer>"
 disable-model-invocation: true
 ---
@@ -21,6 +21,7 @@ Run `python3 hike-kit/tools/build_docs.py <slug> --check`.
 - **MUST breaches** that aren't in `brief.exceptions`: stop and ask the user.
 - **Road crossings (rule 23):** `--check` fails for any significant road contact without a `road_crossings` entry, or whose supervisor is too far away. Fix it by covering the crossing with a checkpoint or adding a marshal, and ask the user if it changes the route or staffing. Make sure the RA's traffic notes and route risks name who supervises each crossing.
 - **Risk assessment:** if the workspace has `risk-assessment.yaml`, the hike needs a `risk_assessment:` section (see `hike-kit/hike-template.yaml`). Review the route for hazards unique to it: roads walked and crossed, rivers and ponds, railways, foot-only or shared checkpoints, exposed or steep ground, mud and flooding, livestock, bikes and horses, long distance, busy checkpoint sites, and anything on the pre-walk list that affects safety. Write each one as a `route_risks` entry naming the place, and point the matching base hazard to it with `changes.<id>`. Leave assessor and dates null unless the user gives them.
+- **OS map sheets:** if the build stops with "the osgb package is missing", install it with `python3 -m pip install --user osgb` (its Explorer sheet index is how the map sheets are looked up). If `--check` warns that `hike.map` is no longer used, delete that line.
 - **what3words:** if `--check` says checkpoints have no `w3w` and the workspace `.env` has `W3W_API_KEY`, run `python3 hike-kit/tools/w3w.py <slug>`. It fills them in from each checkpoint's lat/lon (one request per distinct place, throttled for the free plan) and checks each answer. Never type what3words addresses by hand or guess them. For a roadside checkpoint the address marks the point on the path, so add "check on the pre-walk" if parking is elsewhere.
 - **Checkpoint briefing:** `--check` warns about places with no `site_ra` or `w3w`. Don't invent them: they come from the pre-walk. Fill them in only from what the user tells you (landowner, parking, what they saw). The build adds road crossings and foot-only access itself. The wording is in `boilerplate/`; change it there, never per hike.
 - **Wording review:** read every text field against the wording rules: verbs first, **CAPS** turn words, "Cross … together", "**On foot only:**", "check on the day" for anything unverified, and British English. Fix the YAML where needed.
@@ -37,7 +38,7 @@ Each location needs 4 images in `<slug>/streetview/` named `<prefix>_h000.jpg`, 
 
 ## 4. Build
 
-Run `python3 hike-kit/tools/build_docs.py <slug>`. It writes the map, GPX, leader pack PDF, team card PDF, walk-to signs PDF, checkpoint briefing PDF, leader-in-charge pack PDF, risk assessment PDF, staffing sheet and pre-walk sheet (`.md` and `.pdf`). Read its output:
+Run `python3 hike-kit/tools/build_docs.py <slug>`. It writes the map, GPX, leader pack PDF, team card PDF, walk-to signs PDF, checkpoint briefing PDF, leader-in-charge pack PDF, kit list PDF, risk assessment PDF, staffing sheet and pre-walk sheet (`.md` and `.pdf`). Read its output:
 
 - **"OVERFLOW" for a section:** shorten that section's text in the YAML and rebuild. Don't add pages.
 - **Wrong page count:** the leader pack should have 5 pages, or 4 without Street View. The signs PDF has one page per leg, the briefing one page per section (general, each staffed place, each marshal), and the leader-in-charge pack 4 pages; the build warns if not.
@@ -56,6 +57,7 @@ Render the pages with `pdftoppm -r 70 -png <pdf> <scratchpad>/pg`, then Read eac
 - **Walk-to signs:** landscape, one per leg; each grid ref matches the "Give team" column on page 1; a place visited twice has a sign per visit, and its arrival direction agrees with the leader note.
 - **Checkpoint briefing:** page 1 is the general briefing; then one page per staffed place and per marshal. Times match the staffing sheet, grid refs to give match the signs, and road crossings are listed only where teams actually cross.
 - **Leader-in-charge pack:** contacts list every staffing-sheet role; the emergency number matches the team card; the vehicle places are the checkpoints with vehicle access; nearest A&E matches the leader pack.
+- **Kit list:** 1 page; the map sheet(s) match `python3 hike-kit/tools/os_sheets.py <slug>`. The wording is boilerplate: never add per-hike kit (delete any `kit:` list `--check` warns about).
 - **Pre-walk sheet** (`<slug>_prewalk.md` and `.pdf`): every "check on the pre-walk" note in the checkpoints, marshals, crossings, legs, safety notes, map line and route notes appears exactly once; no question that has a default; places with a `site_ra` and values already in `hike.yaml` are left out. The build keeps any answers the user typed. Never overwrite or blank them by hand.
 - **Risk assessment:** landscape; header boxes; route notes shaded in the 4th column; every route risk numbered R1, R2 …; sign-off box.
 - **Everywhere:** grid refs in bold monospace and never wrapped.
@@ -73,7 +75,7 @@ Keep only material a person adjusts or reads; never keep anything that can be re
 - `hike.yaml`, the source
 - `streetview/`, photos that cost money to re-fetch
 - `.osm/`, a disposable cache
-- the outputs people read: leader pack PDF, team card PDF, walk-to signs PDF, checkpoint briefing PDF, leader-in-charge pack PDF, risk assessment PDF, pre-walk PDF, GPX, and map PNG
+- the outputs people read: leader pack PDF, team card PDF, walk-to signs PDF, checkpoint briefing PDF, leader-in-charge pack PDF, kit list PDF, risk assessment PDF, pre-walk PDF, GPX, and map PNG
 - `<slug>_staffing.md`, the staffing sheet. It's generated, but the user edits it (names, mobiles, notes), so it is source too: never delete it
 - `<slug>_prewalk.md`, the pre-walk sheet, source in the same way (the user's answers), and `<slug>_prewalk.pdf`, its printable copy
 
@@ -87,6 +89,7 @@ Run `ls -A <slug>` to confirm.
 - the page counts
 - the opening times (and closing times, if set)
 - the staffing headcount, and that names go in `<slug>_staffing.md` (kept on every rebuild)
+- the OS Explorer sheet(s) the route needs (looked up from the route, never typed in)
 - the number of pre-walk items to answer, and that answers go in `<slug>_prewalk.md` (kept on every rebuild; print the PDF for the walk)
 - any remaining WARNs or "check on the day" items
 - the number of Street View images fetched (they're billed)

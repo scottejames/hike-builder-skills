@@ -69,7 +69,7 @@ def sentences(text):
 
 def checks(h):
     """Route checks: (ID, where, check text). Sources: checkpoint location and access, marshal access,
-    crossing notes, leg directions, safety notes, the OS map line and the route notes."""
+    crossing notes, leg directions, safety notes and the route notes."""
     rows = []
     def add(rid, where, text, whole=False):
         s = sentences(text)
@@ -88,7 +88,6 @@ def checks(h):
             add(f"leg{n}.{d['id']}", f"Leg {n} at {d['id']}", d.get("text"))
     for k, s in enumerate(h.get("safety") or [], 1):
         add(f"safety{k}", "Safety note", s, whole=True)
-    add("map", "OS map", (h.get("hike") or {}).get("map"))
     add("route", "Route notes (overall list)", (h.get("route") or {}).get("verification"))
     # one row per sentence: a sentence already listed is not repeated
     out, used = [], set()

@@ -11,6 +11,7 @@ Claude Code skills for planning a **scout checkpoint hike** in Great Britain and
   - **a checkpoint briefing**: one page every checkpoint leader and marshal reads, then a page for each checkpoint (times, grid ref to give, parking, site risk assessment, what to do at the start, last checkpoint and finish) and each marshal. The standard wording is in [`boilerplate/`](boilerplate/), so you edit it once for every hike
   - **a leader-in-charge pack**: contacts for everyone on the day, a safety plan (late or lost teams, searching, injury, stopping the hike), who calls whom, and a blank search log
   - **a staffing sheet** (`<slug>_staffing.md`): every person needed (leader in charge, Purple Card contact, lead first aider, search & rescue drivers, booking-in leader who also runs the start, finish leader, one per checkpoint, one marshal per significant road crossing) with place and in-place time. You fill in names and mobiles; rebuilds keep them. The website gets a PDF of it
+  - **a kit list** (one page): the same standard list for every hike, from [`boilerplate/kit-list.md`](boilerplate/kit-list.md), with the hike's OS map filled in
   - **a pre-walk sheet** (`<slug>_prewalk.md`, with a PDF to print): only what is still unknown (date, start time, every "check on the pre-walk" note, signal and landowner at each place) with sensible defaults for everything else. A blank answer means fine as written; rebuilds keep your answers. Not published
   - **a GPX file** for OS Maps
 - **`/publishHikes`** (optional) publishes every documented hike to a small password-protected website on AWS Amplify Hosting, so other leaders can view the routes and download the packs. It needs the AWS CLI and a one-off setup described in [`skills/publishHikes/SKILL.md`](skills/publishHikes/SKILL.md).
@@ -50,7 +51,7 @@ Your huts and hikes stay in the workspace. MCP servers are installed once, centr
 ### 1. System requirements
 
 - [Claude Code](https://claude.com/claude-code)
-- Python 3 with **PyYAML** and **Pillow**
+- Python 3 with **PyYAML** and **Pillow**, plus **osgb** (`python3 -m pip install --user osgb`) for its OS Explorer sheet index, so the map sheets are looked up from the route rather than guessed
 - **LibreOffice** (`soffice`), used headless to make the PDFs
 - **poppler-utils** (`pdfunite`, `pdfseparate`, `pdftotext`, `pdfinfo`)
 - **fontconfig** and the **Liberation Sans** font
@@ -60,6 +61,7 @@ Your huts and hikes stay in the workspace. MCP servers are installed once, centr
 | Fedora | `sudo dnf install python3-pyyaml python3-pillow libreoffice-writer poppler-utils liberation-sans-fonts fontconfig` |
 | Debian / Ubuntu | `sudo apt install python3-yaml python3-pil libreoffice-writer poppler-utils fonts-liberation fontconfig` |
 | macOS (Homebrew) | `brew install poppler fontconfig && brew install --cask libreoffice font-liberation && pip3 install pyyaml pillow` |
+| All platforms | `python3 -m pip install --user osgb` |
 
 ### 2. Clone and link into a workspace
 

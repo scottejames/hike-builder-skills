@@ -1,6 +1,6 @@
 # Boilerplate
 
-The standard wording for hike documents (the checkpoint briefing and the leader-in-charge pack). Each file holds the text that is the same for every hike; `documentMyHike` fills in the hike's own details and builds the PDF. Edit the wording here, rebuild the hikes, and every document changes together.
+The standard wording for hike documents (the checkpoint briefing, the leader-in-charge pack and the kit list). Each file holds the text that is the same for every hike; `documentMyHike` fills in the hike's own details and builds the PDF. Edit the wording here, rebuild the hikes, and every document changes together.
 
 | File | Used for |
 |---|---|
@@ -11,6 +11,8 @@ The standard wording for hike documents (the checkpoint briefing and the leader-
 | `lic-safety-plan.md` | Page 2: what to do when a team is late or lost, searching, injury, stopping the hike |
 | `lic-comms.md` | Page 3: who calls whom |
 | `lic-search-log.md` | Page 4: blank search log, one per missing team |
+| `kit-list.md` | `<slug>_kit_list.pdf`: the full kit list (everyone wears, carries, not allowed, team kit). Only the map sheet changes per hike |
+| `kit-summary.md` | The short kit list on the team card and leader pack page 4 |
 
 ## Template syntax
 

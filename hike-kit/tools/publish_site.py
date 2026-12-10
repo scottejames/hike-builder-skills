@@ -63,7 +63,8 @@ def hike_page(h, slug, have, hd):
     facts = [H.get("area", ""), f"{tot:.1f} km ({tot/1.609344:.1f} miles) {H.get('type', 'circular')}", H.get("section", "")]
     if r.get("bridleway_pct") is not None: facts.append(f"{r['bridleway_pct']}% bridleway")
     if tc: facts.append(f"toilets at {tc['id']}")
-    if H.get("map"): facts.append(md(H["map"]))
+    import os_sheets
+    facts.append(md(os_sheets.text(os_sheets.for_hike(h, hd))))
     o = ['<p><a href="../">← All hikes</a></p>', f'<h1>{html.escape(H["name"])}</h1>',
          f'<p class="sub">{" · ".join(x for x in facts if x)}</p>']
     if H.get("date"): o.append(f'<p><b>Date:</b> {html.escape(str(H["date"]))}</p>')

@@ -13,6 +13,7 @@ This file defines exactly what **documentMyHike** produces and how it's written.
 | `<slug>_checkpoint_briefing.pdf` | Staff briefing, then a page for each staffed place and each crossing marshal, with its site risk assessment | 1 + one per place + one per marshal |
 | `<slug>_lic_pack.pdf` | Leader-in-charge pack: contacts, safety plan, who calls whom, search log | 4 |
 | `<slug>_staffing.md` | Staffing sheet: one row per person needed, with columns for names, mobiles and notes that the user fills in | – |
+| `<slug>_kit_list.pdf` | The kit list, the same for every hike (`boilerplate/kit-list.md`); only the OS map sheet is filled in | 1 |
 | `<slug>_prewalk.md` / `.pdf` | Pre-walk sheet: only what is still unknown, to find out on the pre-walk. The user fills in the `.md`; the PDF is to print and carry. Not on the website | 2, landscape |
 | `<slug>.gpx` | Route track, checkpoints and turn points, for OS Maps import | – |
 | `<slug>_map.png` | Contour map with checkpoint and turn markers | – |
@@ -56,13 +57,21 @@ Written by `tools/staffing.py` on every build (`outputs.staffing`, default true)
 
 Columns: ID · Role · Location · Grid ref · In place by · Until · Name · Mobile · Notes. Times match the leader pack's opening and closing times. The user edits Name, Mobile and Notes and writes under "## Planning notes". A rebuild keeps those (matched by ID); a role that disappears after a route change moves to "## Removed roles". Names filled in here appear in the leader pack's checkpoint log and on the website. The `.md` is the only local copy; `publish_site.py` renders it to a landscape PDF (`<slug>_staffing.pdf`) for the website at deploy time and never uploads the `.md`.
 
+## Kit list (1 page)
+
+Wholly boilerplate: `boilerplate/kit-list.md`, built by `tools/kit_list.py` (`outputs.kit_list`, default true). The only hike value is the OS Explorer sheet, or sheets if the route crosses a sheet edge, looked up from the routed track by `tools/os_sheets.py` (see below). Sections: everyone wears, everyone carries, not allowed, each team carries. It must cover what the risk assessment promises (hi-vis, waterproofs and a spare warm layer, water, a team first aid kit, 2 survival bags, a phone with the emergency number). The team card and leader pack page 4 print the short version from `boilerplate/kit-summary.md`. There is no per-hike `kit:` list; `--check` warns if a hike still has one.
+
+## OS map sheets
+
+Never typed in or guessed: there is no `hike.map` field (`--check` warns if a hike still has one). `tools/os_sheets.py` looks up every point of the routed track in the OS Explorer sheet index (from the `osgb` package, installed with `python3 -m pip install --user osgb`) and picks the fewest sheets that cover the whole route, using the current OL number where the index also holds an old one (OL11, not 122). The leader pack summary line, the kit list, the team card and the website all print the result. The website uses the hike's GPX track.
+
 ## Pre-walk sheet (Markdown, plus a PDF to carry)
 
 Written by `tools/prewalk.py` on every build (`outputs.prewalk`, default true). It is the list of what to find out on the pre-walk, and it is kept **as small as possible**: anything with a sensible default is a default, not a question, and a **blank answer always means "fine as written" or "the default stands"**. Sections, each left out when empty:
 
 - **People** (one line under the intro): the staffing headcount and how many are named. Names and mobiles go on the staffing sheet, never here.
 - **Must answer** (no default): hike date, first team start, pre-walk date, and the number of teams if `teams.count` is null. A row goes once `hike.yaml` has the value.
-- **Route checks:** every sentence that asks for a pre-walk check (matching "pre-walk", "not yet confirmed/arranged/booked", "unconfirmed", "not known" or "confirm before") in checkpoint `location` and `access`, marshal `access`, road crossing `note`, leg directions, `safety`, the OS map line and `route.verification`, in that order. Only the matching sentence is shown (with the sentence before it if it's a bare "Check on the pre-walk."; safety notes in full). A sentence already listed is not repeated. Risk assessment text, leader notes and the brief are never read: they repeat the same checks.
+- **Route checks:** every sentence that asks for a pre-walk check (matching "pre-walk", "not yet confirmed/arranged/booked", "unconfirmed", "not known" or "confirm before") in checkpoint `location` and `access`, marshal `access`, road crossing `note`, leg directions, `safety` and `route.verification`, in that order. Only the matching sentence is shown (with the sentence before it if it's a bare "Check on the pre-walk."; safety notes in full). A sentence already listed is not repeated. Risk assessment text, leader notes and the brief are never read: they repeat the same checks.
 - **Each place:** one row per checkpoint place still without a `site_ra` (a shared or same-grid place, e.g. CP1/CP3 or START/FINISH, is one row): mobile signal, landowner, hazards. Blank means signal OK, landowner not recorded, nothing hazardous.
 - **Defaults:** number of teams, start interval, checkpoint challenges (off), and, while unset, RA assessor (the leader in charge), RA date (the pre-walk date) and next review (12 months after the RA date). Write in "Change to" only to change one.
 
@@ -80,7 +89,7 @@ A rebuild regenerates the rows but keeps every answer (matched by ID) and anythi
 | `crossing.<supervisor>` (`.2`, `.3` … if one supervisor has several) | that `road_crossings` entry's `note` |
 | `leg<n>.<point>` | leg n's direction row for that point |
 | `safety<k>` | the k-th `safety` note |
-| `map`, `route` | `hike.map`, `route.verification` |
+| `route` | `route.verification` |
 | `site.<ids>` (e.g. `site.CP1/CP3`) | `site_ra` of those checkpoints (Signal and Hazards → `hazards`, Landowner → `landowner`) |
 
 ## Walk-to signs (landscape, one page per leg)
