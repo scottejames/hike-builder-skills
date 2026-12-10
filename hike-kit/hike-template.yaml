@@ -32,6 +32,8 @@ brief:                       # every interview answer, kept as given
 
 pace: {}                     # optional overrides: planning_kmh, fastest_kmh, slowest_kmh
 
+checkpoint_challenges: false # true adds the challenge rules to the checkpoint briefing
+
 teams:
   count: null                # number of teams; set it to print closing times
   start_interval_min: 10     # staggered starts
@@ -65,6 +67,14 @@ checkpoints:                 # in walking order; START first, FINISH last
     walk_in_min: null        # foot-only checkpoints: the leader's walk-in time
     toilets: false           # true on the halfway toilet checkpoint
     shared_with: null        # e.g. CP3 when one leader covers a place visited twice (set on both)
+    w3w: null                # what3words, e.g. ///goods.brief.police: filled in by tools/w3w.py (checkpoint briefing; blank prints a box)
+    site_ra: null            # checkpoint briefing, filled in after the pre-walk (a shared place: on either visit). Fields:
+#     description: <e.g. church car park, roadside verge>
+#     landowner: <e.g. National Trust, parish council>
+#     hazards: [<added to the road crossings and foot-only access the build finds itself>]
+#     controls: [<e.g. muster away from moving cars>]
+#     who: All participants and checkpoint staff   # the default
+#     comments: <where to park, anything else for the leader>
 
 leader_notes:                # blue boxes on page 1: one per shared or foot-only checkpoint
   - title: ""
@@ -127,4 +137,5 @@ outputs:
   gpx: true
   map: true
   signs: true                  # <slug>_signs.pdf: walk-to grid reference signs, one per leg
+  checkpoint_briefing: true    # <slug>_checkpoint_briefing.pdf: staff briefing + a page per checkpoint and marshal
   staffing: true               # <slug>_staffing.md: who is needed where; you fill in names (kept on rebuild)

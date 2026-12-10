@@ -10,6 +10,7 @@ This file defines exactly what **documentMyHike** produces and how it's written.
 | `<slug>_team_card.pdf` | One card. Print one per team | 1 |
 | `<slug>_risk_assessment.pdf` | Event risk assessment: the group's base hazards plus this route's own risks (needs `risk-assessment.yaml` in the workspace) | 3–4, landscape |
 | `<slug>_signs.pdf` | Walk-to grid reference signs: one per leg, shown at the checkpoint teams leave from | one per leg, landscape |
+| `<slug>_checkpoint_briefing.pdf` | Staff briefing, then a page for each staffed place and each crossing marshal, with its site risk assessment | 1 + one per place + one per marshal |
 | `<slug>_staffing.md` | Staffing sheet: one row per person needed, with columns for names, mobiles and notes that the user fills in | – |
 | `<slug>.gpx` | Route track, checkpoints and turn points, for OS Maps import | – |
 | `<slug>_map.png` | Contour map with checkpoint and turn markers | – |
@@ -60,6 +61,15 @@ Big signs that the start and each checkpoint display, telling teams where to wal
 - **Body:** "Walk to grid reference", then the next checkpoint's grid ref in very large bold monospace, then the leg ("CP1 → CP2") in green.
 - **Place visited twice** (`shared_with`): one sign per visit, with a blue band reading "1st visit: for teams arriving from the NORTH". The direction is worked out from the last 150 m of the route before the checkpoint, and should agree with the leader note.
 - **Footer:** hike name, the date when set, and "Sign n of N".
+
+## Checkpoint briefing (portrait, one page per section)
+
+The standard wording lives in `boilerplate/` at the top of the repo (see its README). Edit the wording there; `tools/briefing.py` only fills in each hike's values, so every hike's briefing reads the same. All pages use one font size, the largest at which every page fits.
+
+- **Page 1, general briefing** (`checkpoint-briefing.md`): leader in charge (from the staffing sheet), before the day, on the day, welfare check, checkpoint kit, emergency. The challenge rules appear only when `checkpoint_challenges: true`. When no first start time is set, a line explains the +h:mm times.
+- **One page per staffed place** (`checkpoint-page.md`): START, each checkpoint (a place visited twice is one page, "CP1 / CP3") and FINISH. Grid ref, what3words (from `tools/w3w.py`), where, parking, in place by and until (the same as the staffing sheet), the grid ref to give (the same as the signs; both visits for a shared place), staff name and mobile, toilet stop and foot-only notes, the **site risk assessment**, leader notes naming the place, and role notes for the start, the last checkpoint ("phone for your lift") and the finish.
+- **Site risk assessment:** description, landowner, hazards, who is at risk, controls and comments from `site_ra`. The build adds what it knows: each supervised road crossing within `crossing_cover_m` of the place **along the route** (and who sees teams across), and "no vehicle access" for a foot-only place. Anything still unknown prints as an empty, taller box to fill in on the pre-walk.
+- **One page per crossing marshal** (`marshal-page.md`): road, grid ref, parking, times, and the marshal's job.
 
 ## Team card (1 page)
 

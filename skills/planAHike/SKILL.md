@@ -80,6 +80,7 @@ Follow `hike-kit/hike-template.yaml`, with `hike-kit/examples/ditchling-stanmer.
 - **Other sections:** fill in safety (name every road crossing), kit, emergency (nearest A&E, plus the nearest minor injuries unit or urgent treatment centre open at weekends), team-card safety in plain words, and `route.verification`. Mark anything unverified "check on the day".
 - **Risk assessment:** add a `risk_assessment:` section with this route's own hazards in `route_risks` (roads, water, railways, foot-only checkpoints, exposure, livestock and so on) and route notes in `changes`. documentMyHike reviews it again.
 - **Staffing:** leave `outputs.staffing` true. documentMyHike writes `<slug>_staffing.md`: one person per checkpoint and per crossing marshal, plus leader in charge, booking-in (who also runs the start) and finish. Each extra marshal is one more person, so say the headcount when you show the preview.
+- **Checkpoint briefing:** leave each checkpoint's `w3w` and `site_ra` null unless the user gives them; they're filled in after the pre-walk. Set `checkpoint_challenges` only if the user says checkpoints run challenges.
 - **Street View:** set `streetview.enabled` from the brief (the user's Round 2 answer, never a guess). If it's enabled, add one `locations` entry per distinct place, with `prefix` set and `date`/`source` left blank for documentMyHike to fill in.
 
 ## 6. Validate and hand over

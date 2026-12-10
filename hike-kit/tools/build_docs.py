@@ -17,7 +17,8 @@ Writes into HIKE_DIR (see hike-kit/documentation-style.md):
   <slug>_leader_pack.pdf, <slug>_team_card.pdf, <slug>_risk_assessment.pdf (when the
   workspace has risk-assessment.yaml; see risk_assessment.py),
   <slug>_staffing.md (editable: names typed into it are kept; see staffing.py),
-  <slug>_signs.pdf (walk-to grid reference signs, one per leg), <slug>.gpx, <slug>_map.png
+  <slug>_signs.pdf (walk-to grid reference signs, one per leg),
+  <slug>_checkpoint_briefing.pdf (staff briefing + a page per checkpoint and marshal, from boilerplate/; see briefing.py), <slug>.gpx, <slug>_map.png
 
 PDF pipeline (LibreOffice lessons): text pages are separate HTML files that
 use HTML table attributes (CSS borders are ignored) and are converted with
@@ -683,6 +684,13 @@ def main():
     err, warn = check(h, hd, E, R)
     import risk_assessment as RA  # imported here: it imports this module
     ra_base = RA.load_base(hd); e2, w2 = RA.check(h, ra_base); err += e2; warn += w2
+    import briefing, staffing as SF
+    if (h.get("outputs") or {}).get("checkpoint_briefing", True):
+        try:
+            e3, w3 = briefing.check(h, E, timings(h, E), marshal_timings(h, E), SF.names(hd, h["hike"]["slug"]), R)
+        except Exception as e:  # bad hike data shows up in the errors above; don't hide them
+            e3, w3 = [f"checkpoint briefing: {e!r}"], []
+        err += e3; warn += w3
     for x in err: print("ERROR:", x)
     for x in warn: print("WARN: ", x)
     T = timings(h, E)
@@ -732,6 +740,10 @@ def main():
         if O.get("signs", True):
             out = os.path.join(hd, f"{slug}_signs.pdf"); n, want = build_signs(h, R, out, tmp)
             print("wrote", out, f"({n} pages)" + ("" if n == want else f" WARNING: expected {want}, one per leg"))
+        if O.get("checkpoint_briefing", True):
+            out = os.path.join(hd, f"{slug}_checkpoint_briefing.pdf")
+            n, want, bfs = briefing.build(h, E, T, marshal_timings(h, E), staff, R, out, tmp)
+            print("wrote", out, f"({n} pages, {bfs}pt)" + ("" if n == want else f" WARNING: expected {want}, one per section"))
         if O.get("risk_assessment", True) and ra_base is not None:
             out = os.path.join(hd, f"{slug}_risk_assessment.pdf")
             print("wrote", out, f"({RA.build(h, hd, out, ra_base)} pages)")
