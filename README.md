@@ -52,6 +52,7 @@ Your huts and hikes stay in the workspace. MCP servers are installed once, centr
 
 - [Claude Code](https://claude.com/claude-code)
 - Python 3 with **PyYAML** and **Pillow**, plus **osgb** (`python3 -m pip install --user osgb`) for its OS Explorer sheet index, so the map sheets are looked up from the route rather than guessed
+- **OS Terrain 50** heights (Ordnance Survey open data, free): `python3 hike-kit/tools/heights.py fetch` downloads it once (162 MB) into `~/.cache/hike-kit/`. Leg times are walking at 4 km/h **plus 1 minute for every 10 m of climb** (Naismith's rule), so hilly legs get the extra time they need
 - **LibreOffice** (`soffice`), used headless to make the PDFs
 - **poppler-utils** (`pdfunite`, `pdfseparate`, `pdftotext`, `pdfinfo`)
 - **fontconfig** and the **Liberation Sans** font

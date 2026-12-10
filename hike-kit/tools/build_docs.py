@@ -99,21 +99,59 @@ def short(c):
     return c["name"].split("(")[0].split(",")[0].strip()
 
 # ---------------------------------------------------------------- timings
+# Every time = walking time at the pace (planning 4 km/h, fastest and slowest from rules.md; unchanged)
+#            + 1 minute for every 10 m of climb (Naismith's rule; downhill adds nothing).
+# The climb comes from OS Terrain 50 heights along the routed track (heights.py). add_climb() puts it in E.
+
+def add_climb(h, E, track):
+    """Measure the climb along the routed track and keep it in E for the timings."""
+    import heights
+    E["climb_prof"] = heights.profile(track)
+    E["climb_m"] = {}
+    cps = h["checkpoints"]
+    for a, b in zip(cps, cps[1:]):
+        E["climb_m"][b["id"]] = heights.climb_between(E["climb_prof"], a["km"], b["km"])
+    return E
+
+def add_climb_from_gpx(h, hd, E):
+    """The same, for tools run on their own: use the GPX track the build wrote."""
+    import heights
+    g = os.path.join(hd, f"{h['hike']['slug']}.gpx")
+    if os.path.exists(g): add_climb(h, E, heights.track_from_gpx(g))
+    return E
+
+def climb_min_to(h, E, km):
+    """Climb minutes from the start to `km`: each whole leg's allowance, plus the part leg up to km."""
+    if "climb_m" not in E: return 0
+    import heights
+    tot, last = 0, 0.0
+    for c in h["checkpoints"][1:]:
+        if c["km"] <= km + 1e-6: tot += heights.minutes(E["climb_m"][c["id"]]); last = c["km"]
+    if km > last + 1e-6 and E.get("climb_prof"):
+        tot += heights.minutes(heights.climb_between(E["climb_prof"], last, km))
+    return tot
+
 def timings(h, E):
     cps = h["checkpoints"]; P = E["pace"]; tc = toilet_cp(h)
     tkm = tc["km"] if tc else None
     teams = E["teams"]; count = teams.get("count"); iv = teams.get("start_interval_min") or 0
     rows, run = [], 0
+    import heights
+    climb = 0   # climb minutes so far
     for i, c in enumerate(cps):
         leg_km = c["km"] - cps[i-1]["km"] if i else 0.0
-        leg_min = round(leg_km / P["planning_kmh"] * 60) if i else 0
-        run += leg_min
+        walk_min = round(leg_km / P["planning_kmh"] * 60) if i else 0
+        climb_m = (E.get("climb_m") or {}).get(c["id"], 0) if i else 0
+        climb_min = heights.minutes(climb_m)
+        leg_min = walk_min + climb_min
+        run += leg_min; climb += climb_min
         after = tkm is not None and c["km"] > tkm + 1e-6
-        earliest = math.floor(c["km"]*60/P["fastest_kmh"]) + (E["stop"]["min"] if after else 0)
-        r = dict(id=c["id"], leg_km=leg_km, leg_min=leg_min, run_min=run, km=c["km"],
-                 earliest=earliest, open=earliest - E["open_before"], planned=run + (E["stop"]["min"] if after else 0))
+        earliest = math.floor(c["km"]*60/P["fastest_kmh"]) + climb + (E["stop"]["min"] if after else 0)
+        r = dict(id=c["id"], leg_km=leg_km, leg_min=leg_min, walk_min=walk_min, climb_m=climb_m, climb_min=climb_min,
+                 run_min=run, km=c["km"], earliest=earliest, open=earliest - E["open_before"],
+                 planned=run + (E["stop"]["min"] if after else 0))
         if count:
-            latest = (count-1)*iv + math.ceil(c["km"]*60/P["slowest_kmh"]) + (E["stop"]["max"] if after else 0)
+            latest = (count-1)*iv + math.ceil(c["km"]*60/P["slowest_kmh"]) + climb + (E["stop"]["max"] if after else 0)
             r.update(latest=latest, close=latest + E["close_after"])
         rows.append(r)
     by = {r["id"]: r for r in rows}
@@ -135,11 +173,12 @@ def marshal_timings(h, E):
     rows = []
     for m in h.get("marshals") or []:
         after = tkm is not None and m["km"] > tkm + 1e-6
-        earliest = math.floor(m["km"]*60/P["fastest_kmh"]) + (E["stop"]["min"] if after else 0)
+        climb = climb_min_to(h, E, m["km"])
+        earliest = math.floor(m["km"]*60/P["fastest_kmh"]) + climb + (E["stop"]["min"] if after else 0)
         r = dict(id=m["id"], km=m["km"], earliest=earliest, open=earliest - E["open_before"],
-                 planned=round(m["km"]/P["planning_kmh"]*60) + (E["stop"]["min"] if after else 0), marshal=True)
+                 planned=round(m["km"]/P["planning_kmh"]*60) + climb + (E["stop"]["min"] if after else 0), marshal=True)
         if count:
-            latest = (count-1)*iv + math.ceil(m["km"]*60/P["slowest_kmh"]) + (E["stop"]["max"] if after else 0)
+            latest = (count-1)*iv + math.ceil(m["km"]*60/P["slowest_kmh"]) + climb + (E["stop"]["max"] if after else 0)
             r.update(latest=latest, close=latest + E["close_after"])
         rows.append(r)
     return rows
@@ -327,22 +366,23 @@ def page_checkpoints(h, E, T, warns):
          '<h2>Checkpoints</h2>',
          '<table width="100%" border="1" cellspacing="0" cellpadding="3">',
          f'<tr><th width="7%">CP</th><th width="12%">Grid ref</th><th>Location</th><th width="21%">Access for leaders</th>'
-         f'<th width="7%">Leg</th><th width="8%">Leg time ({P["planning_kmh"]:g} km/h)</th><th width="9%">Running total</th><th width="13%">Give team</th></tr>']
+         f'<th width="7%">Leg</th><th width="9%">Leg time (walk + climb)</th><th width="9%">Running total</th><th width="13%">Give team</th></tr>']
     for i, c in enumerate(cps):
         r = by[c["id"]]
         cls = ' class="wc"' if c.get("toilets") and c["id"] not in ("START", "FINISH") else \
               ' class="mb"' if c.get("shared_with") or not c.get("vehicle_access") else ""
         nxt = f'<b>{cps[i+1]["id"]}</b><br>{gr(cps[i+1]["grid_ref"])}' if i+1 < len(cps) else "–"
         leg = f'{r["leg_km"]:.1f} km' if i else "–"
-        lt = f'<b>{r["leg_min"]} min</b>' if i else "–"
+        lt = (f'<b>{r["leg_min"]} min</b><br><span class="small">{r["walk_min"]} + {r["climb_min"]} climb</span>' if i else "–")
         o.append(f'<tr{cls}><td class="cp">{c["id"]}</td><td>{gr(c["grid_ref"])}</td><td>{md(c.get("location", c["name"]))}</td>'
                  f'<td>{md(c.get("access", ""))}</td><td>{leg}</td><td>{lt}</td><td>{c["km"]:.1f} km<br>{hm(r["run_min"])[1:]}</td><td>{nxt}</td></tr>')
-    last = T[-1]
-    o.append(f'<tr class="tot"><td colspan="4">Total</td><td>{cps[-1]["km"]:.1f} km</td><td>{last["run_min"]} min</td>'
+    last = T[-1]; cw = sum(r.get("climb_min", 0) for r in T); cm = sum(r.get("climb_m", 0) for r in T)
+    o.append(f'<tr class="tot"><td colspan="4">Total</td><td>{cps[-1]["km"]:.1f} km</td><td>{last["run_min"]} min<br><span class="small">{last["run_min"] - cw} + {cw} climb</span></td>'
              f'<td>{hm(last["run_min"])[1:]}</td><td></td></tr></table>')
     o = [cellp(x) if x.startswith("<tr") or x.startswith("<table") else x for x in o]
-    note = f'Leg times are at {P["planning_kmh"]:g} km/h with no stops.'
-    if h["route"].get("climb_note"): note += " " + h["route"]["climb_note"]
+    note = (f'**How leg times are worked out:** walking at {P["planning_kmh"]:g} km/h (the planning pace, unchanged) '
+            f'**plus 1 minute for every 10 m of climb** on the leg (Naismith\'s rule); going downhill adds nothing. '
+            f'This route climbs {cm} m in all, which adds {cw} min. Heights from OS Terrain 50. No stops are included.')
     o.append(f'<p class="small" style="margin:1mm 0 0 0">{md(note)}</p>')
     for n in h.get("leader_notes") or []:
         pts = "".join(f"<li>{md(p)}</li>" for p in n.get("points", []))
@@ -376,7 +416,8 @@ def page_legs(h, E, T, break_before=None):
     for n, l in enumerate(h["legs"], 1):
         r = by[l["to"]]
         brk = ' style="page-break-before:always"' if n == break_before else ""
-        o.append(f'<h3{brk}>Leg {n}: {l["from"]} → {l["to"]} · {r["leg_km"]:.1f} km · {r["leg_min"]} min · {md(l.get("effort", ""))}</h3>')
+        o.append(f'<h3{brk}>Leg {n}: {l["from"]} → {l["to"]} · {r["leg_km"]:.1f} km · {r.get("climb_m", 0)} m climb · {r["leg_min"]} min '
+                 f'({r.get("walk_min", r["leg_min"])} walking + {r.get("climb_min", 0)} for the climb) · {md(l.get("effort", ""))}</h3>')
         o.append('<table width="100%" border="1" cellspacing="0" cellpadding="2"><tr><th width="9%">Point</th><th width="13%">Grid ref</th><th width="7%">km</th><th>Instruction</th></tr>')
         for d in l["directions"]:
             o.append(f'<tr><td class="cp">{d["id"]}</td><td>{gr(d["grid_ref"])}</td><td>{d["km"]:.1f}</td><td>{md(d["text"])}</td></tr>')
@@ -414,8 +455,11 @@ def page_safety(h, E, T, staff=None):
         if not start: row += "<td></td>"
         R.append(row + "</tr>")
     R.append("</table>")
-    tc = toilet_cp(h); expl = [f'"Earliest arrival" is the first team at {P["fastest_kmh"]:g} km/h']
-    if tc: expl[0] += f' stopping {E["stop"]["min"]} min at {tc["id"]}'
+    tc = toilet_cp(h)
+    expl = [f'<b>Every time here is walking time plus 1 min for every 10 m of climb</b> (Naismith\'s rule; the paces below are unchanged).',
+            f'"Earliest arrival" is the first team at {P["fastest_kmh"]:g} km/h']
+    if tc: expl[1] += f' stopping {E["stop"]["min"]} min at {tc["id"]}'
+    expl[1] += "."
     expl.append(f'"Planned" is the first team at {P["planning_kmh"]:g} km/h.')
     if has_close:
         expl.append(f'Closing allows for {teams["count"]} teams starting {teams.get("start_interval_min", 0)} min apart, the last walking at '
@@ -697,6 +741,7 @@ def main():
     a = ap.parse_args(); hd = os.path.abspath(a.hike_dir)
     h = yaml.safe_load(open(os.path.join(hd, "hike.yaml"))); S = load_settings(); E = merged(h, S)
     R = get_route(h, hd, E, S, a.refresh_osm)
+    add_climb(h, E, [tuple(p) for p in R["track"]])
     import os_sheets
     E["os_maps"] = os_sheets.text(os_sheets.for_hike(h, track=[tuple(p) for p in R["track"]]))
     err, warn = check(h, hd, E, R)
@@ -711,6 +756,8 @@ def main():
         err += e3; warn += w3
     import kit_list
     e5, w5 = kit_list.check(h, E["os_maps"]); err += e5; warn += w5
+    if (h.get("route") or {}).get("climb_note"):
+        warn.append("route.climb_note is no longer used: the climb is measured from OS Terrain 50 and added to every time; delete it")
     if (h.get("hike") or {}).get("map"):
         warn.append(f"hike.map is no longer used: the map sheets come from the route ({E['os_maps']}); delete it")
     import lic_pack

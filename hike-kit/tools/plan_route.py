@@ -14,7 +14,8 @@ line through a place without making it a checkpoint). Legs run checkpoint to
 checkpoint. Edges already walked are penalised x4 so a loop comes back a
 different way.
 
-Prints, per leg: distance, time at --pace, metres by surface class and road
+Prints, per leg: distance, time (walking at --pace plus 1 min per 10 m of climb, from
+OS Terrain 50 via heights.py), metres by surface class and road
 metres. With --junctions also prints every decision point (turns and
 junctions) with grid refs, and a LOST-RISK review per leg.
 
@@ -127,14 +128,18 @@ def route(osm_dir, points, pace=4.0):
     cps = [dict(label=lab, lat=full[i][0], lon=full[i][1], km=round(cum[i]/1000, 3), gr=gridref(*full[i]))
            for (lab, _), i in zip(pts, marks) if lab]
     cp_idx = [i for (lab, _), i in zip(pts, marks) if lab]
+    import heights   # leg time = walking at the pace + 1 min per 10 m of climb (Naismith's rule)
+    prof = heights.profile(full)
     legs = []
     for k, (i0, i1) in enumerate(zip(cp_idx, cp_idx[1:])):
         s = {}
         for u, v in zip(full[i0:i1], full[i0+1:i1+1]):
             c = edges[(u, v)][0]; s[c] = s.get(c, 0) + hav(u, v)
         d = cum[i1] - cum[i0]
+        walk = round(d/1000/pace*60); up = heights.climb_between(prof, cum[i0]/1000, cum[i1]/1000)
         legs.append(dict(frm=cps[k]["label"], to=cps[k+1]["label"], km=round(d/1000, 2),
-                         minutes=round(d/1000/pace*60), surface={c: round(m) for c, m in s.items()}))
+                         walk_minutes=walk, climb_m=up, minutes=walk + heights.minutes(up),
+                         surface={c: round(m) for c, m in s.items()}))
     tot = {}
     for l in legs:
         for c, m in l["surface"].items(): tot[c] = tot.get(c, 0) + m
@@ -186,12 +191,13 @@ def main():
     edges, nb = r["_edges"], r["_nb"]
     tot = r["surface_m"]
     T = cum[-1]
-    print(f"TOTAL {T/1000:.2f} km ({T/1609.34:.2f} mi), {T/1000/a.pace*60:.0f} min at {a.pace} km/h")
+    print(f"TOTAL {T/1000:.2f} km ({T/1609.34:.2f} mi), {sum(l['minutes'] for l in legs)} min: walking at {a.pace} km/h "
+          f"+ 1 min per 10 m of climb ({sum(l['climb_m'] for l in legs)} m)")
     print("  surface: " + ", ".join(f"{c} {m/1000:.2f} km ({100*m/T:.0f}%)" for c, m in sorted(tot.items(), key=lambda x: -x[1])))
     for c in cps: print(f"  {c['label']:<8} {c['km']:6.2f} km  {c['gr']}  {c['lat']:.5f},{c['lon']:.5f}")
     for l in legs:
         flag = "  <-- outside 40-50 min guide" if not 40 <= l["minutes"] <= 50 else ""
-        print(f"LEG {l['frm']}->{l['to']}: {l['km']:.2f} km {l['minutes']} min  road={l['surface'].get('road',0)} m  "
+        print(f"LEG {l['frm']}->{l['to']}: {l['km']:.2f} km {l['minutes']} min ({l['walk_minutes']} walking + {l['minutes'] - l['walk_minutes']} for {l['climb_m']} m climb)  road={l['surface'].get('road',0)} m  "
               + " ".join(f"{c}={m}" for c, m in l["surface"].items()) + flag)
     # revisits
     seen = {}

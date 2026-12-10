@@ -208,7 +208,7 @@ def to_pdf(md_path, out_pdf, title="Staffing", widths=None):
 def main():
     import build_docs as B
     hd = os.path.abspath(sys.argv[1]); h = yaml.safe_load(open(os.path.join(hd, "hike.yaml")))
-    E = B.merged(h, B.load_settings())
+    E = B.add_climb_from_gpx(h, hd, B.merged(h, B.load_settings()))
     p, n, f = write(h, hd, E, B.timings(h, E), B.marshal_timings(h, E), B.hm)
     print("wrote", p, f"({n} people, {f} named)")
 

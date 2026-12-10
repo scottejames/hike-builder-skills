@@ -21,6 +21,7 @@ Run `python3 hike-kit/tools/build_docs.py <slug> --check`.
 - **MUST breaches** that aren't in `brief.exceptions`: stop and ask the user.
 - **Road crossings (rule 23):** `--check` fails for any significant road contact without a `road_crossings` entry, or whose supervisor is too far away. Fix it by covering the crossing with a checkpoint or adding a marshal, and ask the user if it changes the route or staffing. Make sure the RA's traffic notes and route risks name who supervises each crossing.
 - **Risk assessment:** if the workspace has `risk-assessment.yaml`, the hike needs a `risk_assessment:` section (see `hike-kit/hike-template.yaml`). Review the route for hazards unique to it: roads walked and crossed, rivers and ponds, railways, foot-only or shared checkpoints, exposed or steep ground, mud and flooding, livestock, bikes and horses, long distance, busy checkpoint sites, and anything on the pre-walk list that affects safety. Write each one as a `route_risks` entry naming the place, and point the matching base hazard to it with `changes.<id>`. Leave assessor and dates null unless the user gives them.
+- **Climb:** if the build stops with "OS Terrain 50 is not downloaded", run `python3 hike-kit/tools/heights.py fetch` once. Never write a climb note by hand: the climb is measured and added to every time (1 min per 10 m). If `--check` warns that `route.climb_note` is no longer used, delete that line.
 - **OS map sheets:** if the build stops with "the osgb package is missing", install it with `python3 -m pip install --user osgb` (its Explorer sheet index is how the map sheets are looked up). If `--check` warns that `hike.map` is no longer used, delete that line.
 - **what3words:** if `--check` says checkpoints have no `w3w` and the workspace `.env` has `W3W_API_KEY`, run `python3 hike-kit/tools/w3w.py <slug>`. It fills them in from each checkpoint's lat/lon (one request per distinct place, throttled for the free plan) and checks each answer. Never type what3words addresses by hand or guess them. For a roadside checkpoint the address marks the point on the path, so add "check on the pre-walk" if parking is elsewhere.
 - **Checkpoint briefing:** `--check` warns about places with no `site_ra` or `w3w`. Don't invent them: they come from the pre-walk. Fill them in only from what the user tells you (landowner, parking, what they saw). The build adds road crossings and foot-only access itself. The wording is in `boilerplate/`; change it there, never per hike.
@@ -89,6 +90,7 @@ Run `ls -A <slug>` to confirm.
 - the page counts
 - the opening times (and closing times, if set)
 - the staffing headcount, and that names go in `<slug>_staffing.md` (kept on every rebuild)
+- the total climb and the minutes it adds, and that every time is walking at the pace plus 1 min per 10 m of climb (people will ask why times changed)
 - the OS Explorer sheet(s) the route needs (looked up from the route, never typed in)
 - the number of pre-walk items to answer, and that answers go in `<slug>_prewalk.md` (kept on every rebuild; print the PDF for the walk)
 - any remaining WARNs or "check on the day" items

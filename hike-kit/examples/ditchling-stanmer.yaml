@@ -43,7 +43,6 @@ route:
   distance_km: 9.43
   bridleway_pct: 91
   road_statement: no road walking (just 400 m of village lane at Stanmer)
-  climb_note: Add about 10 min for the climb from CP2 back up to the finish (roughly 150 m of ascent).
   verification: >-
     Route traced on OpenStreetMap rights-of-way data; OpenRouteService and osm-nic foot routing agree on leg 1.
     Street View photos of every checkpoint are on page 5. Check the line on OS Maps before the day.

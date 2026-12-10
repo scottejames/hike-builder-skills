@@ -39,7 +39,7 @@ Write the answers into a draft `brief` right away, so a crash loses nothing: `<s
 
 1. Pick the toilet checkpoint first. It must sit in `toilet_window_pct` of the distance, so for a circular route about half the distance away by path. Then pick a start/finish with parking, preferably a hut.
 2. Build a loop: `python3 hike-kit/tools/plan_route.py <slug>/.osm "START@..;~shaping..;CP1@..;CP2@..;FINISH@.." --junctions`. Nothing is saved: the routing points are the source, and every tool re-routes from them. Use `~lat,lon` shaping points to push the line onto bridleways or away from the outward path.
-3. Put checkpoints at ROAD ACCESS points, car parks or village streets. Aim for legs of 40–50 min at planning pace; location beats minutes.
+3. Put checkpoints at ROAD ACCESS points, car parks or village streets. Aim for legs of 40–50 min at planning pace; location beats minutes. Leg times already include the climb (walking at the pace + 1 min per 10 m of climb, from OS Terrain 50), so a hilly leg should be shorter in km. If the planner says OS Terrain 50 is not downloaded, run `python3 hike-kit/tools/heights.py fetch` once.
 4. Read the output and fix problems before you show anything:
    - road metres > 0 outside village lanes (rule 2)
    - bridleway share under 70% (rule 3)

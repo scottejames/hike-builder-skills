@@ -73,7 +73,7 @@ def build(h, hd, E, T, MT, out_pdf, tmp):
 def main():
     import tempfile, shutil, yaml
     hd = os.path.abspath(sys.argv[1]); h = yaml.safe_load(open(os.path.join(hd, "hike.yaml")))
-    E = B.merged(h, B.load_settings()); T = B.timings(h, E); MT = B.marshal_timings(h, E)
+    E = B.add_climb_from_gpx(h, hd, B.merged(h, B.load_settings())); T = B.timings(h, E); MT = B.marshal_timings(h, E)
     tmp = tempfile.mkdtemp(prefix="hikedocs_")
     try:
         out = os.path.join(hd, f"{h['hike']['slug']}_lic_pack.pdf")

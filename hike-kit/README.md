@@ -33,6 +33,7 @@ The tools, rules and templates behind the **/planAHike**, **/documentMyHike** an
 | `lic_pack.py DIR` | Builds the leader-in-charge pack PDF (contacts, safety plan, who calls whom, search log) from `boilerplate/lic-*.md` (`build_docs.py` runs it) |
 | `briefing.py DIR` | Builds the checkpoint briefing PDF from the `boilerplate/` templates and the hike's values (`build_docs.py` runs it) |
 | `kit_list.py DIR` | Builds the kit list PDF from `boilerplate/kit-list.md`, filling in only the map sheet (`build_docs.py` runs it) |
+| `heights.py fetch` / `heights.py DIR` | Downloads OS Terrain 50 once into `~/.cache/hike-kit/`; prints the climb on each leg. Every leg time is walking at the pace + 1 min per 10 m of climb (Naismith's rule) |
 | `prewalk.py DIR` | Writes the pre-walk sheet `<slug>_prewalk.md` (and `build_docs.py` also prints `<slug>_prewalk.pdf`), keeping answers already filled in (`build_docs.py` runs it) |
 | `staffing.py DIR` | Writes the staffing sheet `<slug>_staffing.md`, keeping names, mobiles and notes already filled in (`build_docs.py` runs it) |
 | `publish_site.py [--out DIR] [--deploy]` | Builds the leaders' website from every documented hike; `--deploy` uploads it to AWS Amplify (settings in `<workspace>/.env`) |

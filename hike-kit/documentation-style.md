@@ -24,12 +24,12 @@ This file defines exactly what **documentMyHike** produces and how it's written.
 1. **Checkpoints.** The page has, in order:
    - **Title:** "Scout Hike: <name>".
    - **Summary line:** area · distance in km (and miles) · circular or linear · bridleway % · road statement · which CP has the toilets · OS map.
-   - **Checkpoint table:** CP · Grid ref · Location · Access for leaders · Leg · Leg time · Running total · Give team. The toilet row is shaded yellow and shared checkpoints are shaded blue. A total row ends the table.
-   - **Timing note:** one line explaining the pace and the climb allowance.
+   - **Checkpoint table:** CP · Grid ref · Location · Access for leaders · Leg · Leg time (walk + climb, e.g. "52 min / 42 + 10 climb") · Running total · Give team. The toilet row is shaded yellow and shared checkpoints are shaded blue. A total row ends the table.
+   - **Timing note:** "How leg times are worked out": walking at 4 km/h (the planning pace, unchanged) plus 1 minute for every 10 m of climb; the route's total climb and the minutes it adds.
    - **Leader-note boxes:** one blue box for each shared or foot-only checkpoint.
    - **Road crossings box:** every significant road crossing with grid ref, km, who supervises it (checkpoint leader or marshal), the marshal's in-place time and parking (rule 23).
    - **Verification box:** one orange box saying how the route was checked and what still needs checking on the day.
-2. **Leg directions.** One page if it fits at 8.2 pt or larger, otherwise two pages (the pack then has 6 pages). One table per leg, with columns Point · Grid ref · km · Instruction. Each leg heading reads "Leg n: FROM → TO · x.x km · nn min · effort".
+2. **Leg directions.** One page if it fits at 8.2 pt or larger, otherwise two pages (the pack then has 6 pages). One table per leg, with columns Point · Grid ref · km · Instruction. Each leg heading reads "Leg n: FROM → TO · x.x km · nn m climb · nn min (nn walking + n for the climb) · effort".
 3. **Map.** The full-page map, with a caption naming each marker. A map more than twice as wide as it is tall (a long linear route) is turned sideways, and the caption says "NORTH is to the LEFT".
 4. **Safety, kit, emergency, opening and closing times, checkpoint log.** Two columns. Safety, kit and emergency go on the left. Opening and closing times and the log go on the right.
 5. **Street View photos.** One row per location: 4 images, looking N, E, S and W, each row with a title and the capture date and source. This page is included only when `streetview.enabled` is true.
@@ -60,6 +60,19 @@ Columns: ID · Role · Location · Grid ref · In place by · Until · Name · M
 ## Kit list (1 page)
 
 Wholly boilerplate: `boilerplate/kit-list.md`, built by `tools/kit_list.py` (`outputs.kit_list`, default true). The only hike value is the OS Explorer sheet, or sheets if the route crosses a sheet edge, looked up from the routed track by `tools/os_sheets.py` (see below). Sections: everyone wears, everyone carries, not allowed, each team carries. It must cover what the risk assessment promises (hi-vis, waterproofs and a spare warm layer, water, a team first aid kit, 2 survival bags, a phone with the emergency number). The team card and leader pack page 4 print the short version from `boilerplate/kit-summary.md`. There is no per-hike `kit:` list; `--check` warns if a hike still has one.
+
+## Timings: walking pace plus climb (Naismith's rule)
+
+**The base pace has not changed.** Every time in every document is worked out the same way:
+
+> **time = walking time at the pace + 1 minute for every 10 m of climb**
+
+- **Walking time** uses the paces in `rules.md`, exactly as before: 4 km/h planning (leg times, running total, "planned"), 5 km/h fastest (earliest arrival, opening times), 3 km/h slowest (latest arrival, closing times).
+- **Climb** is added on top, the same for every pace: 1 minute for every 10 m of ascent on the leg (Naismith's rule). Going downhill adds nothing. A flat leg's time is unchanged.
+- **Heights** come from OS Terrain 50 (Ordnance Survey open data, a height every 50 m), read by `tools/heights.py` from a cached download (`python3 hike-kit/tools/heights.py fetch`, 162 MB, once). The climb is measured every 25 m along the routed track; a rise counts once it reaches 3 m, so the grid's small ups and downs don't add up to a climb that isn't there. Half minutes round up (85 m → 9 min).
+- **Opening, closing and marshal times** carry the climb from the start to that point, so a checkpoint after a big climb opens and closes later.
+- **Every document says so:** the checkpoint table shows each leg as walk + climb, the leg headings give the climb in metres and minutes, page 4 starts with "Every time here is walking time plus 1 min for every 10 m of climb", and the planner and route preview show the same split.
+- There is no hand-written climb note any more (`route.climb_note` is retired; `--check` warns if a hike still has one).
 
 ## OS map sheets
 

@@ -52,11 +52,11 @@ def main():
     rows, run = [], 0
     for cp in c["checkpoints"]:
         x = tcp[cp["id"]]; l = legs.get(cp["id"])
-        mins = round(l["km"]/pace*60) if l else 0; run += mins
+        mins = l["minutes"] if l else 0; run += mins
         cls = ' bgcolor="#fff4c7"' if cp.get("toilets") else ' bgcolor="#e8f0fb"' if cp.get("access") != "vehicle" else ""
         rows.append(f'<tr{cls}><td class="cp">{cp["id"]}</td><td>{gr(x["gr"])}</td><td>{md(cp["place"])}</td>'
                     f'<td>{ICON.get(cp.get("access"), cp.get("access", ""))}{"<br>" + md(cp["note"]) if cp.get("note") else ""}</td>'
-                    f'<td>{x["km"]:.1f}</td><td>{f"{mins} min" if l else "–"}</td><td>{run//60}:{run%60:02d}</td></tr>')
+                    f'<td>{x["km"]:.1f}</td><td>{f"{mins} min<br><small>{l['walk_minutes']} + {mins - l['walk_minutes']} climb</small>" if l else "–"}</td><td>{run//60}:{run%60:02d}</td></tr>')
     tc = next((cp for cp in c["checkpoints"] if cp.get("toilets")), None)
     stats = [f'{T/1000:.1f} km ({T/1609.34:.1f} miles)', f'{100*surf.get("bridleway", 0)/T:.0f}% bridleway',
              f'{road:.0f} m on lanes/roads']
@@ -82,7 +82,8 @@ def main():
         '<h2>Checkpoints</h2><table width="100%" border="1" cellspacing="0" cellpadding="3">'
         '<tr><th width="8%">CP</th><th width="13%">Grid ref</th><th>Place</th><th width="26%">Leader access</th><th width="7%">km</th><th width="9%">Leg</th><th width="8%">Running</th></tr>'
         + "".join(rows) + "</table>",
-        f'<p class="small">Leg times at {pace:g} km/h, no stops. The map is on page 2.</p>',
+        f'<p class="small"><b>Leg time = walking at {pace:g} km/h (the base pace) + 1 min for every 10 m of climb</b> '
+        f'(Naismith\'s rule; downhill adds nothing). No stops. The map is on page 2.</p>',
         lst("Rule breaches (need your OK)", c.get("rule_breaches"), "#fde8e8"),
         lst("Significant road crossings: each needs an adult supervising it (rule 23)", xing, "#efe6f7"),
         lst("Where teams could go wrong", c.get("lost_risk"), "#e8f0fb"),

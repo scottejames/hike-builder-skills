@@ -57,6 +57,8 @@ done
 if python3 -c "import importlib.util,sys,os; sys.path=[p for p in sys.path if p and os.path.realpath(p)!=os.path.realpath('hike-kit/tools')]; s=importlib.util.find_spec('osgb'); sys.exit(0 if s and os.path.exists(os.path.join(os.path.dirname(s.origin),'maps-explorer.txt')) else 1)" 2>/dev/null; then
   echo "  ok   python: osgb (OS Explorer sheet index)"
 else echo "  MISSING python package osgb: python3 -m pip install --user osgb"; ok=0; fi
+if [ -f "${XDG_CACHE_HOME:-$HOME/.cache}/hike-kit/terrain50/terr50_gagg_gb.zip" ]; then echo "  ok   OS Terrain 50 heights"
+else echo "  MISSING OS Terrain 50 heights (for climb times): python3 hike-kit/tools/heights.py fetch"; ok=0; fi
 if command -v fc-match >/dev/null && ! fc-match "Liberation Sans" | grep -qi liberation; then
   echo "  WARN Liberation Sans font not found (documents will use a fallback font)"
 fi

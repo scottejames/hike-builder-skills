@@ -10,7 +10,7 @@ The scripts read the numbers in the block below. Per-hike values in `hike.yaml` 
 
 ```yaml
 pace:
-  planning_kmh: 4          # timing used for leg times on every document
+  planning_kmh: 4          # base walking pace for leg times on every document; 1 min per 10 m of climb is added on top (Naismith's rule)
   fastest_kmh: 5           # earliest-arrival prediction (checkpoint opening)
   slowest_kmh: 3           # latest-arrival prediction (checkpoint closing)
 leg_target_min: [40, 50]   # guide spacing between checkpoints at planning pace
@@ -50,7 +50,7 @@ section_defaults:
 
 8. **MUST: 6-figure grid references.** Every checkpoint, turn point and start or finish is given as a 6-figure OS grid reference in the form `TQ 333 129`, with letters, space, 3 digits, space, 3 digits. Compute it from coordinates with `tools/osgb.py` or the refconv MCP. Never estimate one by eye.
 9. **SHOULD: vehicle access.** Each checkpoint sits where a leader can drive and park: a car park, a village street, or a bridleway that meets a public road (see `facilities.py`, ROAD ACCESS). If a checkpoint is on foot only, its `access` field says how far the walk is and from where.
-10. **SHOULD: spacing.** Legs fall in `leg_target_min` at planning pace. Treat this as a guide: the location matters more than the minutes. Any leg over `leg_hard_max_min` needs a via checkpoint or your OK.
+10. **SHOULD: spacing.** Legs fall in `leg_target_min` at planning pace, including the climb allowance (1 min per 10 m of climb). Treat this as a guide: the location matters more than the minutes. Any leg over `leg_hard_max_min` needs a via checkpoint or your OK.
 11. **SHOULD: via checkpoints where teams could get lost.** Review the LOST-RISK output from `plan_route.py --junctions`. Consider a via checkpoint (it may be on foot only) at:
     - a junction the route passes twice, where teams must leave a different way each time
     - a leg with 5 or more turns

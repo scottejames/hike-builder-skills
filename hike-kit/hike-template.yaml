@@ -49,7 +49,6 @@ route:
   distance_km: 0.0
   bridleway_pct: 0
   road_statement: no road walking
-  climb_note: ""             # e.g. "Add about 10 min for the climb from CP2 back to the finish."
   verification: >-           # how the route was checked, and what to check on the day
     ...
 
