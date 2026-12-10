@@ -126,4 +126,5 @@ outputs:
   team_card: true
   gpx: true
   map: true
+  signs: true                  # <slug>_signs.pdf: walk-to grid reference signs, one per leg
   staffing: true               # <slug>_staffing.md: who is needed where; you fill in names (kept on rebuild)

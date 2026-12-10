@@ -3,7 +3,7 @@
 The tools, rules and templates behind the **/planAHike**, **/documentMyHike** and **/publishHikes** skills. For installation and the MCP servers they need, see the [project README](../README.md).
 
 - **/planAHike** interviews you, designs and checks a route, shows you a route preview, then writes `<workspace>/<slug>/hike.yaml`.
-- **/documentMyHike** reads a `hike.yaml` and builds the leader pack PDF, the team card, the risk assessment PDF, the staffing sheet, a GPX file, the map and, if enabled, Street View photos.
+- **/documentMyHike** reads a `hike.yaml` and builds the leader pack PDF, the team card, the walk-to signs, the risk assessment PDF, the staffing sheet, a GPX file, the map and, if enabled, Street View photos.
 - **/publishHikes** puts every documented hike on the leaders' password-protected website.
 
 ## Files you edit
@@ -57,6 +57,6 @@ Keep only material a person adjusts or reads:
 - **`hike.yaml`:** the single source. The route line is re-routed from `route.routing_points` on every run and is never stored.
 - **`streetview/`:** fetched photos, which cost money to re-fetch.
 - **`.osm/`:** a disposable OpenStreetMap cache, re-fetched from `route.osm_bbox` when it's missing, older than `osm_cache_max_age_days`, or covers a different area.
-- **Outputs:** the leader pack PDF, the team card PDF, the risk assessment PDF, the GPX file and the map PNG.
+- **Outputs:** the leader pack PDF, the team card PDF, the walk-to signs PDF, the risk assessment PDF, the GPX file and the map PNG.
 - **`<slug>_staffing.md`:** the staffing sheet. It's generated, but you fill in names and mobiles and rebuilds keep them, so treat it as source.
 

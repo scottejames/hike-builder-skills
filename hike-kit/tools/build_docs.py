@@ -17,7 +17,7 @@ Writes into HIKE_DIR (see hike-kit/documentation-style.md):
   <slug>_leader_pack.pdf, <slug>_team_card.pdf, <slug>_risk_assessment.pdf (when the
   workspace has risk-assessment.yaml; see risk_assessment.py),
   <slug>_staffing.md (editable: names typed into it are kept; see staffing.py),
-  <slug>.gpx, <slug>_map.png
+  <slug>_signs.pdf (walk-to grid reference signs, one per leg), <slug>.gpx, <slug>_map.png
 
 PDF pipeline (LibreOffice lessons): text pages are separate HTML files that
 use HTML table attributes (CSS borders are ignored) and are converted with
@@ -36,7 +36,7 @@ KIT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 from osgb import gridref
 import render_map
-from plan_route import route as do_route, NoPath, road_contacts, hav
+from plan_route import route as do_route, NoPath, road_contacts, hav, brg
 import osm_fetch
 
 GR_RE = re.compile(r"^[A-Z]{2} \d{3} \d{3}$")
@@ -457,6 +457,69 @@ def team_card(h, E):
         '<table width="100%" border="1" cellspacing="0" cellpadding="4">' + box("Leader phone 1") + box("Leader phone 2") + "</table>",
     ])
 
+# ---------------------------------------------------------------- walk-to signs
+COMPASS8 = ["NORTH", "NORTH-EAST", "EAST", "SOUTH-EAST", "SOUTH", "SOUTH-WEST", "WEST", "NORTH-WEST"]
+
+def arrival_from(R, label, back_m=150):
+    """Compass direction (8 points) teams come FROM as they reach the routing point `label`:
+    the bearing from that point back to where the track was `back_m` earlier. None at the start.
+    150 m is about what a checkpoint leader can see; further back picks up bends they can't."""
+    full, cum = R["track"], R["_cum"]
+    i = next(i for c, i in zip(R["checkpoints"], R["_cp_idx"]) if c["label"] == label)
+    j = i
+    while j > 0 and cum[i] - cum[j] < back_m: j -= 1
+    return None if j == i else COMPASS8[round(brg(full[i], full[j]) / 45) % 8]
+
+def sign_list(h, R=None):
+    """One walk-to sign per leg, in route order. Each is shown at the leg's FROM checkpoint and
+    gives the grid ref of its TO checkpoint. A place visited twice (shared_with) gets one sign per
+    visit, labelled with the visit number and, given the route R, the direction teams arrive from."""
+    cps = h["checkpoints"]; C = cpmap(h); out = []
+    for a, b in zip(cps, cps[1:]):
+        s = dict(at=a["id"], at_name=short(a), to=b["id"], grid_ref=b["grid_ref"], visit=None, arrive_from=None)
+        o = a.get("shared_with")
+        if o and o in C:
+            s["visit"] = 1 if a["km"] <= C[o]["km"] else 2
+            if R is not None: s["arrive_from"] = arrival_from(R, a["id"])
+        out.append(s)
+    return out
+
+SIGN_CSS = """
+  @page { size: A4 landscape; margin: 12mm; }
+  body { font-family: "Liberation Sans", Arial, sans-serif; color: #111; margin: 0; }
+  p { margin: 0; }
+  .at { font-size: 20pt; color: #2d5a27; border-bottom: 2px solid #2d5a27; padding-bottom: 2mm; }
+  .walk { font-size: 54pt; font-weight: bold; text-align: center; margin-top: 16mm; }
+  .gref { font-family: "Liberation Mono", monospace; font-size: 112pt; font-weight: bold; text-align: center; white-space: nowrap; margin-top: 6mm; }
+  .leg { font-size: 44pt; font-weight: bold; text-align: center; color: #2d5a27; margin-top: 6mm; }
+  .visit { font-size: 24pt; text-align: center; background: #e8f0fb; margin-top: 6mm; padding: 2mm; }
+  .foot { font-size: 12pt; color: #444; margin-top: 10mm; }
+"""
+
+def signs_html(h, signs):
+    H = h["hike"]; date = H.get("date"); o = []
+    for k, s in enumerate(signs):
+        brk = ' style="page-break-before: always"' if k else ""
+        o.append(f'<p class="at"{brk}>Show at <b>{s["at"]}</b>: {html.escape(s["at_name"])}</p>')
+        o.append('<p class="walk">Walk to grid reference</p>')
+        o.append(f'<p class="gref">{s["grid_ref"].replace(" ", "&nbsp;")}</p>')
+        o.append(f'<p class="leg">{s["at"]} &rarr; {s["to"]}</p>')
+        if s["visit"]:
+            v = f'{"1st" if s["visit"] == 1 else "2nd"} visit'
+            v += f': for teams arriving from the <b>{s["arrive_from"]}</b>' if s["arrive_from"] else ""
+            o.append(f'<p class="visit">{v}</p>')
+        foot = [html.escape(H["name"])] + ([f"Date: {html.escape(str(date))}"] if date else []) + [f"Sign {k+1} of {len(signs)}"]
+        o.append(f'<p class="foot">{" · ".join(foot)}</p>')
+    return (f'<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><title>Walk-to signs: {html.escape(H["name"])}</title>'
+            f'<style>{SIGN_CSS}</style></head><body>\n' + "\n".join(o) + "\n</body></html>")
+
+def build_signs(h, R, out_pdf, tmp):
+    """Write the walk-to signs PDF; returns (pages, signs). One landscape A4 page per sign."""
+    signs = sign_list(h, R)
+    p = os.path.join(tmp, "signs.html"); open(p, "w").write(signs_html(h, signs))
+    shutil.copy(soffice(p, tmp), out_pdf)
+    return pages(out_pdf), len(signs)
+
 # ---------------------------------------------------------------- PDF
 def soffice(html_path, outdir):
     subprocess.run(["soffice", "--headless", "--convert-to", "pdf:writer_web_pdf_Export", "--outdir", outdir, html_path],
@@ -666,6 +729,9 @@ def main():
             pdf, fs, ok = fit("team_card", f"{h['hike']['name']}: Team card", team_card(h, E), 1, tmp, sizes=(11, 10.4, 9.8, 9.4, 9.0, 8.6))
             out = os.path.join(hd, f"{slug}_team_card.pdf"); shutil.copy(pdf, out)
             print("wrote", out, f"({fs}pt)")
+        if O.get("signs", True):
+            out = os.path.join(hd, f"{slug}_signs.pdf"); n, want = build_signs(h, R, out, tmp)
+            print("wrote", out, f"({n} pages)" + ("" if n == want else f" WARNING: expected {want}, one per leg"))
         if O.get("risk_assessment", True) and ra_base is not None:
             out = os.path.join(hd, f"{slug}_risk_assessment.pdf")
             print("wrote", out, f"({RA.build(h, hd, out, ra_base)} pages)")

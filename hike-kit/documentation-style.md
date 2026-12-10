@@ -9,6 +9,7 @@ This file defines exactly what **documentMyHike** produces and how it's written.
 | `<slug>_leader_pack.pdf` | The leader pack, described below | 5 (4 without Street View; +1 when leg directions need 2 pages) |
 | `<slug>_team_card.pdf` | One card. Print one per team | 1 |
 | `<slug>_risk_assessment.pdf` | Event risk assessment: the group's base hazards plus this route's own risks (needs `risk-assessment.yaml` in the workspace) | 3–4, landscape |
+| `<slug>_signs.pdf` | Walk-to grid reference signs: one per leg, shown at the checkpoint teams leave from | one per leg, landscape |
 | `<slug>_staffing.md` | Staffing sheet: one row per person needed, with columns for names, mobiles and notes that the user fills in | – |
 | `<slug>.gpx` | Route track, checkpoints and turn points, for OS Maps import | – |
 | `<slug>_map.png` | Contour map with checkpoint and turn markers | – |
@@ -50,6 +51,15 @@ Written by `tools/staffing.py` on every build (`outputs.staffing`, default true)
 - **M1, M2 …** one crossing marshal per significant road crossing (rule 23). A checkpoint leader never doubles as a marshal.
 
 Columns: ID · Role · Location · Grid ref · In place by · Until · Name · Mobile · Notes. Times match the leader pack's opening and closing times. The user edits Name, Mobile and Notes and writes under "## Planning notes". A rebuild keeps those (matched by ID); a role that disappears after a route change moves to "## Removed roles". Names filled in here appear in the leader pack's checkpoint log and on the website. The `.md` is the only local copy; `publish_site.py` renders it to a landscape PDF (`<slug>_staffing.pdf`) for the website at deploy time and never uploads the `.md`.
+
+## Walk-to signs (landscape, one page per leg)
+
+Big signs that the start and each checkpoint display, telling teams where to walk next. Built from the checkpoint list, so they always match the leader pack's "Give team" column. Turn them off with `outputs.signs: false`.
+
+- **Top line:** "Show at <CP>: <short name>", so each leader can find their own sign.
+- **Body:** "Walk to grid reference", then the next checkpoint's grid ref in very large bold monospace, then the leg ("CP1 → CP2") in green.
+- **Place visited twice** (`shared_with`): one sign per visit, with a blue band reading "1st visit: for teams arriving from the NORTH". The direction is worked out from the last 150 m of the route before the checkpoint, and should agree with the leader note.
+- **Footer:** hike name, the date when set, and "Sign n of N".
 
 ## Team card (1 page)
 

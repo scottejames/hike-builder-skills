@@ -6,6 +6,7 @@ Claude Code skills for planning a **scout checkpoint hike** in Great Britain and
 - **`/documentMyHike`** turns that `hike.yaml` into:
   - **a leader pack PDF:** checkpoint table with 6-figure grid refs, leg-by-leg directions, a contour map, opening and closing times for staggered starts, safety and kit notes, and Street View photos of each checkpoint
   - **a one-page team card**
+  - **walk-to grid reference signs**: one big landscape sign per leg for the start and each checkpoint to display, with separate signs for each visit to a place visited twice
   - **an event risk assessment PDF**: your group's base risk assessment (kept privately in the workspace as `risk-assessment.yaml`) plus the hazards unique to the route
   - **a staffing sheet** (`<slug>_staffing.md`): every person needed (leader in charge, booking-in leader who also runs the start, finish leader, one per checkpoint, one marshal per significant road crossing) with place and in-place time. You fill in names and mobiles; rebuilds keep them. The website gets a PDF of it
   - **a GPX file** for OS Maps

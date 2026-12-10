@@ -1,6 +1,6 @@
 ---
 name: documentMyHike
-description: Build the documentation for a planned scout hike from <workspace>/<slug>/hike.yaml - leader pack PDF, team card, risk assessment PDF, staffing sheet, GPX, map and optional Street View photos - following hike-kit/documentation-style.md.
+description: Build the documentation for a planned scout hike from <workspace>/<slug>/hike.yaml - leader pack PDF, team card, walk-to signs, risk assessment PDF, staffing sheet, GPX, map and optional Street View photos - following hike-kit/documentation-style.md.
 argument-hint: "<hike folder, e.g. ditchling-stanmer>"
 disable-model-invocation: true
 ---
@@ -35,10 +35,10 @@ Each location needs 4 images in `<slug>/streetview/` named `<prefix>_h000.jpg`, 
 
 ## 4. Build
 
-Run `python3 hike-kit/tools/build_docs.py <slug>`. It writes the map, GPX, leader pack PDF, team card PDF, risk assessment PDF and staffing sheet. Read its output:
+Run `python3 hike-kit/tools/build_docs.py <slug>`. It writes the map, GPX, leader pack PDF, team card PDF, walk-to signs PDF, risk assessment PDF and staffing sheet. Read its output:
 
 - **"OVERFLOW" for a section:** shorten that section's text in the YAML and rebuild. Don't add pages.
-- **Wrong page count:** the leader pack should have 5 pages, or 4 without Street View.
+- **Wrong page count:** the leader pack should have 5 pages, or 4 without Street View. The signs PDF has one page per leg; the build warns if not.
 
 ## 5. Look at every page
 
@@ -51,6 +51,7 @@ Render the pages with `pdftoppm -r 70 -png <pdf> <scratchpad>/pg`, then Read eac
 - **Page 5:** four images per location, each with date and source.
 - **Team card:** the start grid ref only; numbered rows with no checkpoint names; 1 page.
 - **Staffing sheet** (`<slug>_staffing.md`): one row each for LIC, BOOK, FIN, every checkpoint (a shared CP is one row) and every crossing marshal; in-place times match page 4. The build keeps any Name, Mobile and Notes the user typed. Never overwrite or blank them by hand.
+- **Walk-to signs:** landscape, one per leg; each grid ref matches the "Give team" column on page 1; a place visited twice has a sign per visit, and its arrival direction agrees with the leader note.
 - **Risk assessment:** landscape; header boxes; route notes shaded in the 4th column; every route risk numbered R1, R2 …; sign-off box.
 - **Everywhere:** grid refs in bold monospace and never wrapped.
 
@@ -67,7 +68,7 @@ Keep only material a person adjusts or reads; never keep anything that can be re
 - `hike.yaml`, the source
 - `streetview/`, photos that cost money to re-fetch
 - `.osm/`, a disposable cache
-- the outputs people read: leader pack PDF, team card PDF, risk assessment PDF, GPX, and map PNG
+- the outputs people read: leader pack PDF, team card PDF, walk-to signs PDF, risk assessment PDF, GPX, and map PNG
 - `<slug>_staffing.md`, the staffing sheet. It's generated, but the user edits it (names, mobiles, notes), so it is source too: never delete it
 
 Run `ls -A <slug>` to confirm.
