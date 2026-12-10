@@ -3,7 +3,9 @@ Values: hike_name, date, offsets, label (e.g. CP1 / CP3), name, grid_ref, w3w, l
 give (grid ref to hand out; both visits for a place visited twice), staff,
 ra_description, ra_landowner, ra_hazards, ra_who, ra_controls, ra_comments,
 notes (leader notes for this place), toilets, toilet_max (longest toilet stop, min), start, finish, last_cp, foot_only, walk_in,
-interval (minutes between team starts), to_finish (walking time from the last checkpoint to the finish)
+interval (minutes between team starts), to_finish (walking time from the last checkpoint to the finish),
+challenge_here (this place runs a challenge), challenge, challenge_kit (from the pre-walk; empty until set),
+rest_visit (the visit that is only a rest stop, e.g. CP3, when the place is visited twice)
 -->
 # {{label}}: {{name}}
 
@@ -24,6 +26,18 @@ interval (minutes between team starts), to_finish (walking time from the last ch
 
 {{#if foot_only}}**On foot only:** allow about {{walk_in}} min to walk in, and leave early enough to be in place by your opening time.{{/if}}
 
+{{#if challenge_here}}
+## Your challenge
+
+| | |
+|---|---|
+| **What teams do** | {{challenge}} |
+| **What you bring** | {{challenge_kit}} |
+
+Score each team out of 20 on its card. Empty boxes are filled in on the pre-walk.
+{{/if}}{{#if rest_visit}}
+**Second visit ({{rest_visit}}): no challenge.** Teams have already done it, so this visit is a rest stop: log them in and out as usual.
+{{/if}}
 ## Site risk assessment
 
 | | |

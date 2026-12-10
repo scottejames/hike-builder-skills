@@ -10,7 +10,11 @@ The sheet lists only what is still unknown, as small as it can be:
                   A blank answer means "fine as written".
   Each place      per checkpoint place: mobile signal, landowner, anything hazardous. Blank means OK /
                   not recorded / nothing. A place goes once its site_ra is filled in.
-  Defaults        what the event uses unless you change it (teams, start interval, challenges, RA details).
+  Challenges      when checkpoint_challenges is on: what teams do at each challenge checkpoint, and what
+                  the leader brings. A row goes once the checkpoint's challenge is set in hike.yaml. The
+                  second visit to a shared place has no row: it is a rest stop.
+  Defaults        what the event uses unless you change it (teams, start interval, challenges, map-reading
+                  difficulty and challenge theme for the joining instructions, RA details).
   People          one line under the intro pointing to the staffing sheet; names and mobiles go there, not here.
 
 Every row has a stable ID taken from where the note came from, so the answers can be written back into
@@ -25,7 +29,7 @@ import yaml
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
-ANSWER_COLS = ("Answer", "Change to", "Signal", "Landowner", "Hazards")
+ANSWER_COLS = ("Answer", "Change to", "Signal", "Landowner", "Hazards", "Challenge", "Kit")
 NOTES_H = "## Notes"
 KEPT_H = "## Earlier answers"
 PREWALK = re.compile(r"pre-?walk|not yet (?:confirmed|arranged|booked)|unconfirmed|not known|confirm before", re.I)
@@ -109,6 +113,12 @@ def places(h):
         out.append(("site." + "/".join(ids), f"{'/'.join(ids)} {c['name']}", c.get("location") or ""))
     return out
 
+def challenges(h):
+    """Challenge checkpoints with no challenge set yet: (ID, place). Empty when challenges are off."""
+    import build_docs
+    by = {c["id"]: c for c in h["checkpoints"]}
+    return [("challenge." + i, f"{i} {by[i]['name']}") for i in build_docs.challenge_cps(h) if not by[i].get("challenge")]
+
 def must(h):
     H, ts, ra = h.get("hike") or {}, h.get("teams") or {}, h.get("risk_assessment") or {}
     rows = [("date", "Hike date", H.get("date")),
@@ -122,6 +132,10 @@ def defaults(h):
     rows = [("teams", "Number of teams", ts.get("count")),
             ("interval", "Minutes between team starts", ts.get("start_interval_min")),
             ("challenges", "Checkpoint challenges", "on" if h.get("checkpoint_challenges") else "off")]
+    ev = h.get("event") or {}
+    if not ev.get("difficulty"): rows.append(("difficulty", "Map-reading difficulty (joining instructions)", "not mentioned"))
+    if h.get("checkpoint_challenges") and not ev.get("challenge_theme"):
+        rows.append(("theme", "Challenge theme (joining instructions)", "not mentioned"))
     if not ra.get("assessor"): rows.append(("ra_assessor", "Risk assessment by", "the leader in charge"))
     if not ra.get("date"): rows.append(("ra_date", "Risk assessment date", "the pre-walk date"))
     if not ra.get("next_review"): rows.append(("ra_review", "Next RA review", "12 months after the RA date"))
@@ -139,7 +153,7 @@ def write(h, hd, people=None, named=None):
         v = clean(old.get(rid, {}).pop(col, ""))
         if v: done.add(rid)
         return v
-    M, C, P, D = must(h), checks(h), places(h), defaults(h)
+    M, C, P, D, X = must(h), checks(h), places(h), defaults(h), challenges(h)
     L = [f"# Pre-walk: {h['hike']['name']}", "",
          "Take this on the pre-walk. Write only what is wrong or missing: **a blank means fine as written**.", ""]
     if people is not None:
@@ -156,6 +170,11 @@ def write(h, hd, people=None, named=None):
         L += ["## Each place", "", "For the checkpoint briefing's site risk assessment. Blank = signal OK, landowner not recorded, nothing hazardous.", "",
               "| ID | Place | Signal | Landowner | Hazards |", "|---|---|---|---|---|"]
         L += [f"| {i} | {clean(n)} | {take(i, 'Signal')} | {take(i, 'Landowner')} | {take(i, 'Hazards')} |" for i, n, _ in P] + [""]
+    if X:
+        L += ["## Challenges", "", "What teams do at each checkpoint (scored out of 20, about 10 minutes), and anything the leader must bring. "
+              "It goes on that checkpoint's briefing page.", "",
+              "| ID | Checkpoint | Challenge | Kit |", "|---|---|---|---|"]
+        L += [f"| {i} | {clean(n)} | {take(i, 'Challenge')} | {take(i, 'Kit')} |" for i, n in X] + [""]
     L += ["## Defaults", "", "Used unless you write a change.", "", "| ID | Item | Default | Change to |", "|---|---|---|---|"]
     L += [f"| {i} | {t} | {clean(v)} | {take(i, 'Change to')} |" for i, t, v in D] + [""]
     L += [NOTES_H, notes if notes.strip() else "\n(Anything else you found on the pre-walk.)", ""]
@@ -164,10 +183,11 @@ def write(h, hd, people=None, named=None):
         L += [KEPT_H, "These rows are no longer on the sheet (the hike changed or the item was answered). Delete each once dealt with.", ""]
         L += [f"- **{i}** {k}: {v}" for i, k, v in gone] + [""]
     open(p, "w").write("\n".join(L))
-    return p, len(M) + len(C) + len(P), len(done - {i for i, _, _ in D})
+    return p, len(M) + len(C) + len(P) + len(X), len(done - {i for i, _, _ in D})
 
 WIDTHS = {"ID": "11%", "Item": "30%", "Where": "17%", "Check": "40%", "Answer": "32%", "Place": "25%",
-          "Signal": "14%", "Landowner": "20%", "Hazards": "30%", "Default": "25%", "Change to": "34%"}
+          "Signal": "14%", "Landowner": "20%", "Hazards": "30%", "Default": "25%", "Change to": "34%",
+          "Checkpoint": "22%", "Challenge": "42%", "Kit": "25%"}
 
 def to_pdf(md_path, out_pdf, name):
     import staffing

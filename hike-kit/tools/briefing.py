@@ -99,6 +99,14 @@ def _near(h, c, cover_m):
     return [x for x in h.get("road_crossings") or []
             if x.get("supervised_by") and abs(x["km"] - c["km"]) * 1000 <= cover_m]
 
+def _challenge(c, ids, chal):
+    """Challenge values for one checkpoint page. A place visited twice runs its challenge on the first visit only."""
+    here = [i for i in ids if i in chal]
+    if not here: return dict(challenge_here=False, rest_visit="")
+    rest = [i for i in ids if i not in chal and i not in ("START", "FINISH")]
+    return dict(challenge_here=True, challenge=c.get("challenge"), challenge_kit=c.get("challenge_kit"),
+                rest_visit=" / ".join(rest))
+
 def sections(h, E, T, MT, staff, R=None, emergency=""):
     """[(template name, values)] for the whole briefing, in order."""
     H = h["hike"]; C = B.cpmap(h); cps = h["checkpoints"]
@@ -115,6 +123,7 @@ def sections(h, E, T, MT, staff, R=None, emergency=""):
         ids = [c["id"]] + ([c["shared_with"]] if c.get("shared_with") and c["id"] not in ("START", "FINISH") else [])
         seen.update(ids); groups.append(ids)
     last_cp = cps[-2]["id"]
+    chal = B.challenge_cps(h)
     for ids in groups:
         c = C[ids[0]]; rid = {"START": "BOOK", "FINISH": "FIN"}.get(ids[0], "/".join(ids)); r = role[rid]
         give = []
@@ -150,7 +159,8 @@ def sections(h, E, T, MT, staff, R=None, emergency=""):
             notes=notes_md, start=ids[0] == "START", finish=ids[0] == "FINISH", last_cp=last_cp in ids,
             foot_only=not c.get("vehicle_access", True), walk_in=c.get("walk_in_min"),
             toilets=bool(c.get("toilets")) and ids[0] not in ("START", "FINISH"), toilet_max=E["stop"]["max"],
-            interval=(E["teams"] or {}).get("start_interval_min"), to_finish=by["FINISH"]["leg_min"])))
+            interval=(E["teams"] or {}).get("start_interval_min"), to_finish=by["FINISH"]["leg_min"],
+            **_challenge(c, ids, chal))))
     for m in h.get("marshals") or []:
         xs = [x for x in h.get("road_crossings") or [] if x.get("supervised_by") == m["id"]]
         r = role[m["id"]]

@@ -54,7 +54,7 @@ def page(title, body, up=""):
             f'</body></html>\n')
 
 def outputs(hd, slug):
-    f = {k: f"{slug}{s}" for k, s in (("pack", "_leader_pack.pdf"), ("card", "_team_card.pdf"), ("gpx", ".gpx"), ("map", "_map.png"), ("ra", "_risk_assessment.pdf"), ("signs", "_signs.pdf"), ("brief", "_checkpoint_briefing.pdf"), ("lic", "_lic_pack.pdf"), ("kit", "_kit_list.pdf"), ("staff", "_staffing.md"))}
+    f = {k: f"{slug}{s}" for k, s in (("pack", "_leader_pack.pdf"), ("card", "_team_card.pdf"), ("gpx", ".gpx"), ("map", "_map.png"), ("ra", "_risk_assessment.pdf"), ("signs", "_signs.pdf"), ("brief", "_checkpoint_briefing.pdf"), ("lic", "_lic_pack.pdf"), ("kit", "_kit_list.pdf"), ("joining", "_joining_instructions.pdf"), ("scores", "_score_sheets.pdf"), ("points", "_master_points.pdf"), ("staff", "_staffing.md"))}
     return {k: v for k, v in f.items() if os.path.exists(os.path.join(hd, v))}
 
 def hike_page(h, slug, have, hd):
@@ -69,7 +69,7 @@ def hike_page(h, slug, have, hd):
          f'<p class="sub">{" · ".join(x for x in facts if x)}</p>']
     if H.get("date"): o.append(f'<p><b>Date:</b> {html.escape(str(H["date"]))}</p>')
     if r.get("road_statement"): o.append(f'<p><b>Roads:</b> {md(r["road_statement"])}</p>')
-    names = {"pack": "Leader pack (PDF)", "card": "Team card (PDF)", "signs": "Walk-to signs (PDF)", "brief": "Checkpoint briefing (PDF)", "lic": "Leader-in-charge pack (PDF)", "kit": "Kit list (PDF)", "ra": "Risk assessment (PDF)", "staff": "Staffing sheet (PDF)", "gpx": "GPX for OS Maps", "map": "Full-size map"}
+    names = {"pack": "Leader pack (PDF)", "card": "Team card (PDF)", "signs": "Walk-to signs (PDF)", "brief": "Checkpoint briefing (PDF)", "lic": "Leader-in-charge pack (PDF)", "kit": "Kit list (PDF)", "joining": "Joining instructions (PDF)", "scores": "Score sheets (PDF)", "points": "Master points (PDF)", "ra": "Risk assessment (PDF)", "staff": "Staffing sheet (PDF)", "gpx": "GPX for OS Maps", "map": "Full-size map"}
     o.append('<p class="dl">' + "".join(f'<a href="{have[k]}">{names[k]}</a>' for k in names if k in have) + "</p>")
 
     o.append('<h2>Checkpoints</h2><div class="wrap"><table><tr><th>CP</th><th>Grid ref</th><th>Location</th><th>Access for leaders</th><th>km</th></tr>')

@@ -60,8 +60,8 @@ class Timings(unittest.TestCase):
         self.assertIn("plus 1 minute for every 10 m of climb", p1)
         self.assertIn("This route climbs 229 m in all, which adds 23 min", p1)
         p4 = B.page_safety(self.h, self.E, T)
-        self.assertIn("1 min for every 10 m of climb</b> (Naismith's rule; the paces below are unchanged). \"Earliest arrival\"", p4.replace("&#x27;", "'"))
-        self.assertIn("stopping 0 min at CP2. \"Planned\"", p4)
+        self.assertIn("1 min for every 10 m of climb</b> (Naismith's rule; the paces below are unchanged), plus the CP2 toilet stop. \"Earliest arrival\"", p4.replace("&#x27;", "'"))
+        self.assertIn("\"Planned\" (first team, 4 km/h). Closing", p4)   # a 0 min stop is not mentioned
         legs = B.page_legs(self.h, self.E, T)
         self.assertIn("72 m climb", legs); self.assertIn("walking + 7 for the climb", legs)
 

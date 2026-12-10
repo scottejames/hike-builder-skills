@@ -22,7 +22,7 @@ To look before publishing, run `--out <scratchpad>/site` instead, and delete tha
 ## 3. Verify and report
 
 - With the credentials from `.env`, `curl -u USER:PASS <url>/` returns 200, and without them returns 401.
-- The hike pages show a Staffing section (grep for `<h2>Staffing` on one page) and link the walk-to signs and checkpoint briefing (grep for `_signs.pdf`, `_checkpoint_briefing.pdf` and `_lic_pack.pdf`).
+- The hike pages show a Staffing section (grep for `<h2>Staffing` on one page) and link the walk-to signs and checkpoint briefing (grep for `_signs.pdf`, `_checkpoint_briefing.pdf`, `_lic_pack.pdf`, `_joining_instructions.pdf`, `_score_sheets.pdf` and `_master_points.pdf`).
 - Tell the user the URL and which hikes were added or skipped. Never print the password in chat unless the user asks for it; say it's in `.env` as `HIKE_SITE_PASSWORD`.
 
 ## One-off setup (only if there's no app yet)

@@ -68,6 +68,7 @@ def merged(h, s):
         open_before=ct.get("open_before_first_min", s.get("open_before_first_min", 30)),
         close_after=ct.get("close_after_last_min", s.get("close_after_last_min", 15)),
         stop=teams.get("toilet_stop_min") or s.get("toilet_stop_min", {"min": 0, "max": 30}),
+        chal_stop=ct.get("challenge_stop_min") or s.get("challenge_stop_min", {"min": 10, "max": 20}),
         teams=teams,
         sig_classes=tuple(s.get("significant_road_classes") or ("trunk", "primary", "secondary", "tertiary")),
         cover_m=s.get("crossing_cover_m", 100),
@@ -131,27 +132,48 @@ def climb_min_to(h, E, km):
         tot += heights.minutes(heights.climb_between(E["climb_prof"], last, km))
     return tot
 
+def challenge_cps(h):
+    """Checkpoints that run a challenge: every checkpoint between start and finish, except the second
+    visit to a place visited twice (that visit is a rest stop). None when checkpoint_challenges is off."""
+    if not h.get("checkpoint_challenges"): return []
+    cps = h["checkpoints"]; km = {c["id"]: c["km"] for c in cps}; out = []
+    for c in cps[1:-1]:
+        o = c.get("shared_with")
+        if o and o in km and km[o] < c["km"]: continue   # 2nd visit
+        out.append(c["id"])
+    return out
+
+def dwell(h, E):
+    """(shortest, longest) minutes a team spends at each checkpoint: the challenge time at a challenge
+    checkpoint, the toilet stop at the toilet checkpoint, the longer of the two where both happen."""
+    ch, tc = set(challenge_cps(h)), toilet_cp(h); out = {}
+    for c in h["checkpoints"]:
+        lo = E["chal_stop"]["min"] if c["id"] in ch else 0; hi = E["chal_stop"]["max"] if c["id"] in ch else 0
+        if tc and c["id"] == tc["id"]: lo, hi = max(lo, E["stop"]["min"]), max(hi, E["stop"]["max"])
+        out[c["id"]] = (lo, hi)
+    return out
+
 def timings(h, E):
-    cps = h["checkpoints"]; P = E["pace"]; tc = toilet_cp(h)
-    tkm = tc["km"] if tc else None
+    cps = h["checkpoints"]; P = E["pace"]
     teams = E["teams"]; count = teams.get("count"); iv = teams.get("start_interval_min") or 0
     rows, run = [], 0
     import heights
     climb = 0   # climb minutes so far
+    D = dwell(h, E); lo = hi = 0   # minutes stopped at checkpoints already passed (shortest, longest)
     for i, c in enumerate(cps):
+        if i: lo += D[cps[i-1]["id"]][0]; hi += D[cps[i-1]["id"]][1]
         leg_km = c["km"] - cps[i-1]["km"] if i else 0.0
         walk_min = round(leg_km / P["planning_kmh"] * 60) if i else 0
         climb_m = (E.get("climb_m") or {}).get(c["id"], 0) if i else 0
         climb_min = heights.minutes(climb_m)
         leg_min = walk_min + climb_min
         run += leg_min; climb += climb_min
-        after = tkm is not None and c["km"] > tkm + 1e-6
-        earliest = math.floor(c["km"]*60/P["fastest_kmh"]) + climb + (E["stop"]["min"] if after else 0)
+        earliest = math.floor(c["km"]*60/P["fastest_kmh"]) + climb + lo
         r = dict(id=c["id"], leg_km=leg_km, leg_min=leg_min, walk_min=walk_min, climb_m=climb_m, climb_min=climb_min,
-                 run_min=run, km=c["km"], earliest=earliest, open=earliest - E["open_before"],
-                 planned=run + (E["stop"]["min"] if after else 0))
+                 run_min=run, km=c["km"], earliest=earliest, open=earliest - E["open_before"], planned=run + lo,
+                 stop_min=D[c["id"]])
         if count:
-            latest = (count-1)*iv + math.ceil(c["km"]*60/P["slowest_kmh"]) + climb + (E["stop"]["max"] if after else 0)
+            latest = (count-1)*iv + math.ceil(c["km"]*60/P["slowest_kmh"]) + climb + hi
             r.update(latest=latest, close=latest + E["close_after"])
         rows.append(r)
     by = {r["id"]: r for r in rows}
@@ -168,17 +190,19 @@ def timings(h, E):
 
 def marshal_timings(h, E):
     """Opening/closing rows for crossing marshals, timed like a checkpoint at the marshal's km."""
-    P = E["pace"]; tc = toilet_cp(h); tkm = tc["km"] if tc else None
+    P = E["pace"]
     teams = E["teams"]; count = teams.get("count"); iv = teams.get("start_interval_min") or 0
     rows = []
+    D = dwell(h, E)
     for m in h.get("marshals") or []:
-        after = tkm is not None and m["km"] > tkm + 1e-6
         climb = climb_min_to(h, E, m["km"])
-        earliest = math.floor(m["km"]*60/P["fastest_kmh"]) + climb + (E["stop"]["min"] if after else 0)
+        passed = [D[c["id"]] for c in h["checkpoints"] if c["km"] < m["km"] - 1e-6]   # stops before the marshal
+        lo, hi = sum(x[0] for x in passed), sum(x[1] for x in passed)
+        earliest = math.floor(m["km"]*60/P["fastest_kmh"]) + climb + lo
         r = dict(id=m["id"], km=m["km"], earliest=earliest, open=earliest - E["open_before"],
-                 planned=round(m["km"]/P["planning_kmh"]*60) + climb + (E["stop"]["min"] if after else 0), marshal=True)
+                 planned=round(m["km"]/P["planning_kmh"]*60) + climb + lo, marshal=True)
         if count:
-            latest = (count-1)*iv + math.ceil(m["km"]*60/P["slowest_kmh"]) + climb + (E["stop"]["max"] if after else 0)
+            latest = (count-1)*iv + math.ceil(m["km"]*60/P["slowest_kmh"]) + climb + hi
             r.update(latest=latest, close=latest + E["close_after"])
         rows.append(r)
     return rows
@@ -456,23 +480,31 @@ def page_safety(h, E, T, staff=None):
         R.append(row + "</tr>")
     R.append("</table>")
     tc = toilet_cp(h)
-    expl = [f'<b>Every time here is walking time plus 1 min for every 10 m of climb</b> (Naismith\'s rule; the paces below are unchanged).',
-            f'"Earliest arrival" is the first team at {P["fastest_kmh"]:g} km/h']
-    if tc: expl[1] += f' stopping {E["stop"]["min"]} min at {tc["id"]}'
-    expl[1] += "."
-    expl.append(f'"Planned" is the first team at {P["planning_kmh"]:g} km/h.')
+    D = dwell(h, E); ch = challenge_cps(h)
+    def stops(k):   # k=0 shortest, 1 longest stop at each checkpoint, as words
+        by = {}
+        for c in h["checkpoints"][1:-1]:
+            if D[c["id"]][k]: by.setdefault(D[c["id"]][k], []).append(c["id"])
+        where = lambda ids: "each checkpoint" if ids == ch and len(ids) > 1 else ", ".join(ids)
+        return " and ".join(f'{m} min at {where(ids)}' for m, ids in sorted(by.items(), key=lambda x: -len(x[1])))
+    shared = any(c.get("shared_with") for c in h["checkpoints"][1:-1])
+    why = ([f'challenge stops' + (' (none on a second visit)' if shared else '')] if ch else []) + ([f'the {tc["id"]} toilet stop'] if tc else [])
+    expl = [f'<b>Every time here is walking time plus 1 min for every 10 m of climb</b> (Naismith\'s rule; the paces below are unchanged)'
+            + (f', plus {" and ".join(why)}' if why else "") + '.',
+            f'"Earliest arrival" (first team, {P["fastest_kmh"]:g} km/h) and "Planned" (first team, {P["planning_kmh"]:g} km/h)'
+            + (f' stop {stops(0)}' if stops(0) else "") + "."]
     if has_close:
-        expl.append(f'Closing allows for {teams["count"]} teams starting {teams.get("start_interval_min", 0)} min apart, the last walking at '
-                    f'{P["slowest_kmh"]:g} km/h' + (f' with a {E["stop"]["max"]} min stop at {tc["id"]}.' if tc else "."))
+        expl.append(f'Closing allows for {teams["count"]} teams {teams.get("start_interval_min", 0)} min apart, the last at '
+                    f'{P["slowest_kmh"]:g} km/h' + (f' stopping {stops(1)}' if stops(1) else "") + ".")
     else:
         expl.append("Set <b>teams.count</b> in hike.yaml to get closing times.")
-    if Mn: expl.append("Crossing marshals (M) are listed with their roads on page 1 and time their arrival like a checkpoint opening.")
+    if Mn: expl.append("Crossing marshals (M, roads on page 1) arrive like a checkpoint opening.")
     for c in h["checkpoints"]:
         if c.get("walk_in_min"):
             r = next(x for x in T if x["id"] == c["id"])
             go = r["open"] - c["walk_in_min"]
             when = hm(go, start) if start else (f"{-go} min before the first start" if go < 0 else hm(go))
-            expl.append(f'The {c["id"]} leader needs about {c["walk_in_min"]} min to walk in, so they set off by <b>{when}</b>.')
+            expl.append(f'The {c["id"]} leader walks in (about {c["walk_in_min"]} min), so sets off by <b>{when}</b>.')
     R.append(f'<p class="small" style="margin:1mm 0 0 0">{" ".join(expl)}</p>')
     R.append('<h2>Checkpoint log</h2><table width="100%" border="1" cellspacing="0" cellpadding="3">'
              '<tr><th width="20%">CP</th><th>Leader / mobile</th><th width="19%">Team in</th><th width="19%">Team out</th></tr>')
@@ -497,16 +529,23 @@ def team_card(h, E, emergency=""):
     tc = h.get("team_card") or {}
     safety = tc.get("safety") or ["You will cross roads. Stop, gather the whole team, and cross together.",
                                   "Close every gate behind you.", "Stay together. Never split the team."]
-    rows = "".join(f'<tr><td height="34"><b>{i}</b></td><td></td><td></td><td></td><td></td></tr>' for i in range(1, n+1))
-    rows += '<tr><td height="34"><b>Finish</b></td><td></td><td></td><td></td><td></td></tr>'
+    ch = set(challenge_cps(h)); dash = '<td align="center">–</td>'
+    chal = lambda c: "<td></td>" if c["id"] in ch else dash
+    rows = "".join(f'<tr><td height="30"><b>{i}</b></td><td></td><td></td><td></td><td></td>{chal(cps[i])}<td></td></tr>' for i in range(1, n+1))
+    rows += f'<tr><td height="30"><b>Finish</b></td>{dash}<td></td>{dash}<td></td>{dash}<td></td></tr>'
+    rows += '<tr><td height="30" colspan="4" align="right"><b>Totals</b></td><td></td>' + ("<td></td>" if ch else dash) + '<td></td></tr>'
     box = lambda k, w="": f'<tr><td width="28%" height="30"><b>{k}</b></td><td>{w}</td></tr>'
     return "\n".join([
         f'<h1>{md(h["hike"]["name"])}: Team card</h1>',
-        '<table width="100%" border="1" cellspacing="0" cellpadding="4">' + box("Team name") + box("Team members") + box("Start time") + "</table>",
+        '<table width="100%" border="1" cellspacing="0" cellpadding="4">' + box("Team number") + box("Team name") + box("Team members") + box("Start time") + "</table>",
         f'<h2>START: {md(short(s))}, {gr(s["grid_ref"])}</h2>',
         '<p><b>How it works:</b> At each checkpoint the leader gives you the grid reference of the next one. Plot it, plan your route, then go.</p>',
         '<h2>Your log</h2><table width="100%" border="1" cellspacing="0" cellpadding="4">'
-        '<tr><th width="10%">CP</th><th width="30%">Grid ref given to you</th><th>Time in</th><th>Time out</th><th width="18%">Leader initials</th></tr>' + rows + "</table>",
+        '<tr><th width="9%">CP</th><th width="25%">Grid ref given to you</th><th>Time in</th><th>Time out</th><th width="11%">Hike points</th>'
+        '<th width="11%">Challenge points</th><th width="12%">Leader initials</th></tr>' + rows + "</table>",
+        '<p class="small">Hike points: 20 for each leg walked within the time allowed, less 1 a minute over. '
+        + ('Challenge points: out of 20 at each checkpoint with a challenge. ' if ch else '')
+        + 'The finish leader adds up the totals.</p>',
         '<table width="100%" border="0" cellspacing="0" cellpadding="0"><tr><td width="50%" valign="top" style="padding-right:4mm">',
         '<h2>Kit</h2><ul>' + "".join(f"<li>{md(k)}</li>" for k in kit_list.summary_items(h, os_maps(h, E))) + "</ul>",
         '</td><td width="50%" valign="top">',
@@ -767,6 +806,15 @@ def main():
         except Exception as e:
             e4, w4 = [f"leader in charge pack: {e!r}"], []
         err += e4; warn += w4
+    import scoring, joining
+    if (h.get("outputs") or {}).get("score_sheets", True):
+        e6, w6 = scoring.check(h, E, timings(h, E)); err += e6; warn += w6
+    if (h.get("outputs") or {}).get("joining_instructions", True):
+        try:
+            e7, w7 = joining.check(h, hd, E, timings(h, E))
+        except Exception as e:
+            e7, w7 = [f"joining instructions: {e!r}"], []
+        err += e7; warn += w7
     for x in err: print("ERROR:", x)
     for x in warn: print("WARN: ", x)
     T = timings(h, E)
@@ -837,6 +885,15 @@ def main():
             out = os.path.join(hd, f"{slug}_lic_pack.pdf")
             n, want, lfs = lic_pack.build(h, hd, E, T, marshal_timings(h, E), out, tmp)
             print("wrote", out, f"({n} pages, {lfs}pt)" + ("" if n == want else f" WARNING: expected {want}, one per section"))
+        if O.get("score_sheets", True):
+            sp, mp = os.path.join(hd, f"{slug}_score_sheets.pdf"), os.path.join(hd, f"{slug}_master_points.pdf")
+            (n, want, sfs), (m, _, mfs) = scoring.build(h, E, T, sp, mp, tmp)
+            print("wrote", sp, f"({n} pages, {sfs}pt)" + ("" if n == want else f" WARNING: expected {want}, one per checkpoint"))
+            print("wrote", mp, f"({m} page{'s' if m != 1 else ''}, {mfs}pt)" + ("" if m == 1 else " WARNING: expected 1 page"))
+        if O.get("joining_instructions", True):
+            out = os.path.join(hd, f"{slug}_joining_instructions.pdf")
+            n, _, jfs = joining.build(h, hd, E, T, out, tmp)
+            print("wrote", out, f"({n} page{'s' if n != 1 else ''}, {jfs}pt)" + ("" if n == 1 else " WARNING: expected 1 page"))
         if O.get("risk_assessment", True) and ra_base is not None:
             out = os.path.join(hd, f"{slug}_risk_assessment.pdf")
             print("wrote", out, f"({RA.build(h, hd, out, ra_base)} pages)")

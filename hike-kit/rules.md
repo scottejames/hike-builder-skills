@@ -19,6 +19,7 @@ toilet_window_pct: [35, 65]  # the toilet checkpoint must fall in this % of tota
 open_before_first_min: 30  # open each checkpoint this long before the fastest team could arrive
 close_after_last_min: 15   # close this long after the slowest, last-starting team is due
 toilet_stop_min: {min: 0, max: 30}  # shortest / longest stop a team makes at the toilet CP
+challenge_stop_min: {min: 10, max: 20}  # time a team spends at each challenge checkpoint (fastest / slowest team), when checkpoint_challenges is on
 distance_tolerance_pct: 10 # route length may differ from the request by this much
 osm_cache_max_age_days: 90 # re-fetch a hike's OpenStreetMap cache when older than this
 significant_road_classes: [trunk, primary, secondary, tertiary]  # OSM highway classes that count as a significant road (rule 23)

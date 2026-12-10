@@ -31,7 +31,8 @@ brief:                       # every interview answer, kept as given
 
 pace: {}                     # optional overrides: planning_kmh, fastest_kmh, slowest_kmh
 
-checkpoint_challenges: false # true adds the challenge rules to the checkpoint briefing
+checkpoint_challenges: true  # each checkpoint (not a 2nd visit) runs a challenge: rules in the briefing, a box
+                             # on each checkpoint page, a row on the pre-walk, and stop time in the timings. false = none
 
 teams:
   count: null                # number of teams; set it to print closing times
@@ -136,5 +137,7 @@ outputs:
   checkpoint_briefing: true    # <slug>_checkpoint_briefing.pdf: staff briefing + a page per checkpoint and marshal
   lic_pack: true               # <slug>_lic_pack.pdf: contacts, safety plan, who calls whom, search log
   kit_list: true               # <slug>_kit_list.pdf: the standard kit list (boilerplate/kit-list.md); no per-hike kit
+  score_sheets: true           # <slug>_score_sheets.pdf (one per checkpoint and the finish) + <slug>_master_points.pdf
+  joining_instructions: true   # <slug>_joining_instructions.pdf: one page for parents and young people
   staffing: true               # <slug>_staffing.md: who is needed where; you fill in names (kept on rebuild)
   prewalk: true                # <slug>_prewalk.md + .pdf: what to find out on the pre-walk; you fill in answers (kept on rebuild)

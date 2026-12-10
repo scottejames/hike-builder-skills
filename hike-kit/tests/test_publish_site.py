@@ -44,6 +44,14 @@ class SignsOnSite(unittest.TestCase):
             self.assertIn('<a href="ditchling-stanmer_kit_list.pdf">Kit list (PDF)</a>', page)
             self.assertNotIn("prewalk", page); self.assertNotIn("prewalk", " ".join(have.values()))
 
+    def test_joining_instructions_and_scoring_pdfs_are_linked(self):
+        with tempfile.TemporaryDirectory() as d:
+            have = self.built(d, ["ditchling-stanmer_leader_pack.pdf", "ditchling-stanmer_joining_instructions.pdf",
+                                  "ditchling-stanmer_score_sheets.pdf", "ditchling-stanmer_master_points.pdf"])
+            page = publish_site.hike_page(yaml.safe_load(open(EXAMPLE)), "ditchling-stanmer", have, d)
+            for f, t in (("joining_instructions", "Joining instructions"), ("score_sheets", "Score sheets"), ("master_points", "Master points")):
+                self.assertIn(f'<a href="ditchling-stanmer_{f}.pdf">{t} (PDF)</a>', page)
+
     def test_no_link_when_signs_not_built(self):
         with tempfile.TemporaryDirectory() as d:
             have = self.built(d, ["ditchling-stanmer_leader_pack.pdf"])

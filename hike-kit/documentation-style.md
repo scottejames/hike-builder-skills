@@ -14,6 +14,9 @@ This file defines exactly what **documentMyHike** produces and how it's written.
 | `<slug>_lic_pack.pdf` | Leader-in-charge pack: contacts, safety plan, who calls whom, search log | 4 |
 | `<slug>_staffing.md` | Staffing sheet: one row per person needed, with columns for names, mobiles and notes that the user fills in | – |
 | `<slug>_kit_list.pdf` | The kit list, the same for every hike (`boilerplate/kit-list.md`); only the OS map sheet is filled in | 1 |
+| `<slug>_joining_instructions.pdf` | For parents and young people: where and when, distance, map, collecting, kit, safety | 1 |
+| `<slug>_score_sheets.pdf` | A score sheet for each checkpoint after the start (each visit to a shared place has its own) and the finish | one per checkpoint |
+| `<slug>_master_points.pdf` | Every team's totals and position, with the points available worked out | 1 |
 | `<slug>_prewalk.md` / `.pdf` | Pre-walk sheet: only what is still unknown, to find out on the pre-walk. The user fills in the `.md`; the PDF is to print and carry. Not on the website | 2, landscape |
 | `<slug>.gpx` | Route track, checkpoints and turn points, for OS Maps import | – |
 | `<slug>_map.png` | Contour map with checkpoint and turn markers | – |
@@ -72,7 +75,22 @@ Wholly boilerplate: `boilerplate/kit-list.md`, built by `tools/kit_list.py` (`ou
 - **Heights** come from OS Terrain 50 (Ordnance Survey open data, a height every 50 m), read by `tools/heights.py` from a cached download (`python3 hike-kit/tools/heights.py fetch`, 162 MB, once). The climb is measured every 25 m along the routed track; a rise counts once it reaches 3 m, so the grid's small ups and downs don't add up to a climb that isn't there. Half minutes round up (85 m → 9 min).
 - **Opening, closing and marshal times** carry the climb from the start to that point, so a checkpoint after a big climb opens and closes later.
 - **Every document says so:** the checkpoint table shows each leg as walk + climb, the leg headings give the climb in metres and minutes, page 4 starts with "Every time here is walking time plus 1 min for every 10 m of climb", and the planner and route preview show the same split.
+- **Stops at checkpoints** are added after the checkpoint, never to the leg time: the toilet stop (`toilet_stop_min`) at the toilet checkpoint, and, when `checkpoint_challenges` is on, the challenge time (`challenge_stop_min`, 10 min for earliest and planned, 20 min for closing) at each challenge checkpoint. Where both happen, the longer one counts. The second visit to a shared place is a rest stop and adds nothing. Page 4 names every stop.
 - There is no hand-written climb note any more (`route.climb_note` is retired; `--check` warns if a hike still has one).
+
+## Scoring (score sheets and master points)
+
+Built by `tools/scoring.py` from `boilerplate/score-sheet.md` and `master-points.md` (`outputs.score_sheets`, default true).
+
+- **Hike points**, every leg: 20 if the time taken is no more than the time allowed, less 1 for each whole minute over, never below 0. **Time taken** = time in at this checkpoint − time out at the one before (both on the team card), so time stopped at checkpoints doesn't count. **Time allowed** = the leader pack's leg time (walking at the planning pace + Naismith climb).
+- **Challenge points:** 0–20 at each challenge checkpoint (see Timings). A place visited twice runs its challenge on the first visit; the second visit scores hike points only.
+- **Score sheet**, one page per checkpoint after the start and the finish: the leg scored there, its time allowed (walk + climb), the rules, a ready reckoner for that leg (time taken → points, from "N or less → 20" to "N+20 or more → 0"), and a row per team (`teams.count`, or 10 blank rows) with time in, time out, time taken, hike points and, where a challenge runs, challenge points.
+- **Team card:** a team number box, and hike points and challenge points columns (a dash where no challenge runs, and on the finish row) with a totals row.
+- **Master points** (1 page): points available, worked out as 20 × legs + 20 × challenge checkpoints, never typed in; the rules; a row per team for hike points, challenge points, total and position. Equal totals share a position.
+
+## Joining instructions (1 page)
+
+For parents and young people, from `boilerplate/joining-instructions.md`, built by `tools/joining.py` (`outputs.joining_instructions`, default true). Every value comes from the hike or the code the other documents use: start and finish names, grid refs and what3words; team start time and interval; finish times (the first team's earliest arrival and the last team's latest arrival at the finish, the same as page 4); distance in km and miles and the climb; the OS map sheets; "phone when you leave the last checkpoint, about N minutes before the finish"; toilets; the short kit list and the kit list file; the leader in charge and the emergency phone from the staffing sheet; medical needs and a photo notice. Without `teams.first_start`, times are given as "2 h 46 min after the first team starts" and `--check` warns. Map-reading difficulty (`event.difficulty`) and challenge theme (`event.challenge_theme`) print only when set; both are pre-walk Defaults. Leader-facing location and parking notes are left out.
 
 ## OS map sheets
 
@@ -86,7 +104,8 @@ Written by `tools/prewalk.py` on every build (`outputs.prewalk`, default true). 
 - **Must answer** (no default): hike date, first team start, pre-walk date, and the number of teams if `teams.count` is null. A row goes once `hike.yaml` has the value.
 - **Route checks:** every sentence that asks for a pre-walk check (matching "pre-walk", "not yet confirmed/arranged/booked", "unconfirmed", "not known" or "confirm before") in checkpoint `location` and `access`, marshal `access`, road crossing `note`, leg directions, `safety` and `route.verification`, in that order. Only the matching sentence is shown (with the sentence before it if it's a bare "Check on the pre-walk."; safety notes in full). A sentence already listed is not repeated. Risk assessment text, leader notes and the brief are never read: they repeat the same checks.
 - **Each place:** one row per checkpoint place still without a `site_ra` (a shared or same-grid place, e.g. CP1/CP3 or START/FINISH, is one row): mobile signal, landowner, hazards. Blank means signal OK, landowner not recorded, nothing hazardous.
-- **Defaults:** number of teams, start interval, checkpoint challenges (off), and, while unset, RA assessor (the leader in charge), RA date (the pre-walk date) and next review (12 months after the RA date). Write in "Change to" only to change one.
+- **Challenges** (when `checkpoint_challenges` is on): one row per checkpoint that runs a challenge (every checkpoint except the start, the finish and the second visit to a shared place) and has no `challenge` yet: what teams do, and the kit the leader brings. It goes on that checkpoint's briefing page.
+- **Defaults:** number of teams, start interval, checkpoint challenges (on in the template), and, while unset, RA assessor (the leader in charge), RA date (the pre-walk date) and next review (12 months after the RA date). Write in "Change to" only to change one.
 
 A rebuild regenerates the rows but keeps every answer (matched by ID) and anything under "## Notes". An answer whose row has gone (the hike changed, or the value is now in `hike.yaml`) moves to "## Earlier answers"; the user deletes each once dealt with.
 
@@ -103,6 +122,8 @@ A rebuild regenerates the rows but keeps every answer (matched by ID) and anythi
 | `leg<n>.<point>` | leg n's direction row for that point |
 | `safety<k>` | the k-th `safety` note |
 | `route` | `route.verification` |
+| `difficulty`, `theme` | `event.difficulty`, `event.challenge_theme` (joining instructions) |
+| `challenge.<CP>` | that checkpoint's `challenge` (Challenge) and `challenge_kit` (Kit) |
 | `site.<ids>` (e.g. `site.CP1/CP3`) | `site_ra` of those checkpoints (Signal and Hazards → `hazards`, Landowner → `landowner`) |
 
 ## Walk-to signs (landscape, one page per leg)
@@ -119,7 +140,7 @@ Big signs that the start and each checkpoint display, telling teams where to wal
 The standard wording lives in `boilerplate/` at the top of the repo (see its README). Edit the wording there; `tools/briefing.py` only fills in each hike's values, so every hike's briefing reads the same. All pages use one font size, the largest at which every page fits.
 
 - **Page 1, general briefing** (`checkpoint-briefing.md`): leader in charge (from the staffing sheet), before the day, on the day, welfare check, checkpoint kit, emergency. The challenge rules appear only when `checkpoint_challenges: true`. When no first start time is set, a line explains the +h:mm times.
-- **One page per staffed place** (`checkpoint-page.md`): START, each checkpoint (a place visited twice is one page, "CP1 / CP3") and FINISH. Grid ref, what3words (from `tools/w3w.py`), where, parking, in place by and until (the same as the staffing sheet), the grid ref to give (the same as the signs; both visits for a shared place), staff name and mobile, toilet stop and foot-only notes, the **site risk assessment**, leader notes naming the place, and role notes for the start, the last checkpoint ("phone for your lift") and the finish.
+- **One page per staffed place** (`checkpoint-page.md`): START, each checkpoint (a place visited twice is one page, "CP1 / CP3") and FINISH. Grid ref, what3words (from `tools/w3w.py`), where, parking, in place by and until (the same as the staffing sheet), the grid ref to give (the same as the signs; both visits for a shared place), staff name and mobile, toilet stop and foot-only notes, **"Your challenge"** (what teams do and what the leader brings, from `challenge` / `challenge_kit`; empty boxes until the pre-walk; a place visited twice says its second visit is a rest stop), the **site risk assessment**, leader notes naming the place, and role notes for the start, the last checkpoint ("phone for your lift") and the finish.
 - **Site risk assessment:** description, landowner, hazards, who is at risk, controls and comments from `site_ra`. The build adds what it knows: each supervised road crossing within `crossing_cover_m` of the place **along the route** (and who sees teams across), and "no vehicle access" for a foot-only place. Anything still unknown prints as an empty, taller box to fill in on the pre-walk.
 - **One page per crossing marshal** (`marshal-page.md`): road, grid ref, parking, times, and the marshal's job.
 
@@ -138,10 +159,10 @@ The **EMG** row of the staffing sheet is the emergency phone: its Mobile is the 
 
 ## Team card (1 page)
 
-- **Header:** title "<name>: Team card", with boxes for team name, team members and start time.
+- **Header:** title "<name>: Team card", with boxes for team number, team name, team members and start time.
 - **Start:** "START: <start name>, <grid ref>". This is the only route information on the card.
 - **How it works:** "At each checkpoint the leader gives you the grid reference of the next one. Plot it, plan your route, then go."
-- **Log table:** one row per checkpoint, with columns CP · Grid ref given to you · Time in · Time out · Leader initials. The rows are numbered but not named, so the card gives nothing away.
+- **Log table:** one row per checkpoint, with columns CP · Grid ref given to you · Time in · Time out · Hike points · Challenge points · Leader initials, then a totals row (see Scoring). The rows are numbered but not named, so the card gives nothing away.
 - **Kit list and safety rules:** in general terms, such as "you will cross roads: stop, gather, cross together".
 - **Emergency:** 999, plus boxes for the leaders' phone numbers.
 - **No map, route line, checkpoint names or directions.**

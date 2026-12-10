@@ -32,6 +32,8 @@ The tools, rules and templates behind the **/planAHike**, **/documentMyHike** an
 | `w3w.py DIR [--refresh]` | Fills in each checkpoint's what3words address in `hike.yaml` from its lat/lon (key `W3W_API_KEY` in `<workspace>/.env`; at most 4 requests a second, one per distinct place; each answer checked) |
 | `lic_pack.py DIR` | Builds the leader-in-charge pack PDF (contacts, safety plan, who calls whom, search log) from `boilerplate/lic-*.md` (`build_docs.py` runs it) |
 | `briefing.py DIR` | Builds the checkpoint briefing PDF from the `boilerplate/` templates and the hike's values (`build_docs.py` runs it) |
+| `scoring.py DIR` | Builds the score sheets and master points PDFs from `boilerplate/score-sheet.md` and `master-points.md` (`build_docs.py` runs it) |
+| `joining.py DIR` | Builds the joining instructions PDF from `boilerplate/joining-instructions.md` (`build_docs.py` runs it) |
 | `kit_list.py DIR` | Builds the kit list PDF from `boilerplate/kit-list.md`, filling in only the map sheet (`build_docs.py` runs it) |
 | `heights.py fetch` / `heights.py DIR` | Downloads OS Terrain 50 once into `~/.cache/hike-kit/`; prints the climb on each leg. Every leg time is walking at the pace + 1 min per 10 m of climb (Naismith's rule) |
 | `prewalk.py DIR` | Writes the pre-walk sheet `<slug>_prewalk.md` (and `build_docs.py` also prints `<slug>_prewalk.pdf`), keeping answers already filled in (`build_docs.py` runs it) |
@@ -64,7 +66,7 @@ Keep only material a person adjusts or reads:
 - **`hike.yaml`:** the single source. The route line is re-routed from `route.routing_points` on every run and is never stored.
 - **`streetview/`:** fetched photos, which cost money to re-fetch.
 - **`.osm/`:** a disposable OpenStreetMap cache, re-fetched from `route.osm_bbox` when it's missing, older than `osm_cache_max_age_days`, or covers a different area.
-- **Outputs:** the leader pack PDF, the team card PDF, the walk-to signs PDF, the checkpoint briefing PDF, the leader-in-charge pack PDF, the risk assessment PDF, the kit list PDF, the pre-walk PDF, the GPX file and the map PNG.
+- **Outputs:** the leader pack PDF, the team card PDF, the walk-to signs PDF, the checkpoint briefing PDF, the leader-in-charge pack PDF, the risk assessment PDF, the kit list PDF, the joining instructions PDF, the score sheets and master points PDFs, the pre-walk PDF, the GPX file and the map PNG.
 - **`<slug>_staffing.md`:** the staffing sheet. It's generated, but you fill in names and mobiles and rebuilds keep them, so treat it as source.
 - **`<slug>_prewalk.md`:** the pre-walk sheet, likewise: answers typed into it are kept. `<slug>_prewalk.pdf` is its printable copy.
 
