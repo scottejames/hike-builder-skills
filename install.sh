@@ -54,7 +54,7 @@ for m in yaml PIL; do
   if python3 -c "import $m" 2>/dev/null; then echo "  ok   python: $m"; else echo "  MISSING python module: $m"; ok=0; fi
 done
 # osgb is read for its Explorer sheet data only (the kit has its own osgb.py, so don't import it by name)
-if python3 -c "import importlib.util,sys,os; sys.path=[p for p in sys.path if p and os.path.abspath(p)!=os.path.abspath('hike-kit/tools')]; s=importlib.util.find_spec('osgb'); sys.exit(0 if s and os.path.exists(os.path.join(os.path.dirname(s.origin),'maps-explorer.txt')) else 1)" 2>/dev/null; then
+if python3 -c "import importlib.util,sys,os; sys.path=[p for p in sys.path if p and os.path.realpath(p)!=os.path.realpath('hike-kit/tools')]; s=importlib.util.find_spec('osgb'); sys.exit(0 if s and os.path.exists(os.path.join(os.path.dirname(s.origin),'maps-explorer.txt')) else 1)" 2>/dev/null; then
   echo "  ok   python: osgb (OS Explorer sheet index)"
 else echo "  MISSING python package osgb: python3 -m pip install --user osgb"; ok=0; fi
 if command -v fc-match >/dev/null && ! fc-match "Liberation Sans" | grep -qi liberation; then

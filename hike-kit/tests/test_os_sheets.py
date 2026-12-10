@@ -48,5 +48,18 @@ class Sheets(unittest.TestCase):
         self.assertNotIn("Nowhere Special", B.summary_line(h, E) + B.team_card(h, E))
 
 
+class PackageLookup(unittest.TestCase):
+    def test_finds_the_package_when_the_kit_is_reached_through_a_link(self):
+        """The workspace links hike-kit into place, so the kit's own osgb.py can sit on sys.path under
+        another name. The sheet data must still come from the package, not from that file."""
+        import tempfile, shutil
+        d = tempfile.mkdtemp(); self.addCleanup(shutil.rmtree, d)
+        link = os.path.join(d, "tools"); os.symlink(os.path.abspath(TOOLS), link)
+        old, os_sheets._SHEETS = sys.path[:], None
+        self.addCleanup(lambda: (sys.path.__setitem__(slice(None), old), setattr(os_sheets, "_SHEETS", None)))
+        sys.path.insert(0, link)
+        self.assertIn("OL11", os_sheets._load())
+
+
 if __name__ == "__main__":
     unittest.main()

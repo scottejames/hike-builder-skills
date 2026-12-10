@@ -28,8 +28,9 @@ def _load():
     global _SHEETS
     if _SHEETS is not None: return _SHEETS
     import importlib.machinery
+    here = os.path.realpath(HERE)   # the kit may be reached through a link: compare real paths
     spec = importlib.machinery.PathFinder.find_spec(
-        "osgb", [p for p in sys.path if p and os.path.abspath(p) != HERE])
+        "osgb", [p for p in sys.path if p and os.path.realpath(p) != here])
     f = os.path.join(os.path.dirname(spec.origin), "maps-explorer.txt") if spec and spec.origin else ""
     if not os.path.exists(f):
         raise SystemExit("os_sheets: the osgb package is missing. Install it with: python3 -m pip install --user osgb")
