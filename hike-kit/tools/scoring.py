@@ -25,7 +25,7 @@ import build_docs as B  # noqa: E402
 import briefing  # noqa: E402
 
 MAX = 20          # points for a leg walked within the time allowed, and for a perfect challenge
-BLANK_TEAMS = 10  # rows printed when teams.count isn't set yet
+SLOTS = 20        # team rows on a score sheet when teams.count isn't set (or is smaller): one ready reckoner step each
 
 def hike_points(taken, allowed):
     """Points for one leg: 20 within the time allowed, less 1 a whole minute over, never below 0."""
@@ -40,26 +40,27 @@ def positions(totals):
     """Positions for a list of totals, highest first; equal totals share a position (1, 2, 2, 4)."""
     return [1 + sum(1 for o in totals if o > t) for t in totals]
 
-def reckoner(allowed, per_row=6):
-    """Ready reckoner for one leg as a Markdown table: time taken (min) -> hike points."""
-    cells = [(f"{allowed} or less", MAX)] + [(str(allowed + k), MAX - k) for k in range(1, MAX)] + [(f"{allowed + MAX} or more", 0)]
-    rows = [cells[i:i + per_row] for i in range(0, len(cells), per_row)]
-    out = ["| " + " | ".join(["Time taken | Points"] * per_row) + " |",
-           "|" + "|".join(["---", "-"] * per_row) + "|"]
-    for r in rows:
-        r = r + [("", "")] * (per_row - len(r))
-        out.append("| " + " | ".join(f"{t} | {p}" if t else "– | –" for t, p in r) + " |")
-    return "\n".join(out)
+def _hmm(m):
+    return f"{m // 60}:{m % 60:02d}"
 
 def _team_rows(h, cols):
     n = (h.get("teams") or {}).get("count")
-    nums = [str(i) for i in range(1, n + 1)] if n else [""] * BLANK_TEAMS
+    nums = [str(i) for i in range(1, n + 1)] if n else [""] * SLOTS
     return [f"| {x} |" + " |" * (cols - 1) for x in nums]
 
-def sheet_table(h, challenge):
-    head = ["Team no.", "Team name", "Time in", "Time out", "Time taken", "Hike points"] + (["Challenge points"] if challenge else [])
-    dash = ["----", "----------", "-----", "-----", "-----", "-----"] + (["-----"] if challenge else [])
-    return "\n".join(["| " + " | ".join(head) + " |", "|" + "|".join(dash) + "|"] + _team_rows(h, len(head)))
+def sheet_table(h, allowed, challenge):
+    """One table: a ready reckoner (time taken from the time allowed, a minute a row, beside 20 points
+    down to 1) in the first two columns, and a team in each row. At least SLOTS rows, so the reckoner is complete."""
+    n = max(SLOTS, (h.get("teams") or {}).get("count") or 0)
+    head = ["Time taken", "Hike points", "Team no.", "Arrival", "Departure", "Hike points"] + (["Challenge points"] if challenge else []) + ["Signed"]
+    dash = ["----", "----", "----", "-----", "-----", "-----"] + (["-----"] if challenge else []) + ["-----"]
+    count = (h.get("teams") or {}).get("count")
+    out = ["| " + " | ".join(head) + " |", "|" + "|".join(dash) + "|"]
+    for i in range(n):
+        t, p = (_hmm(allowed + i) if i else f"{_hmm(allowed)} or less", str(MAX - i)) if i < MAX else ("", "")
+        team = str(i + 1) if (count is None or i < count) else ""
+        out.append(f"| {t} | {p} | {team} |" + " |" * (len(head) - 3))
+    return "\n".join(out)
 
 def master_table(h):
     head = ["Team no.", "Team name", "Hike points", "Challenge points", "Total", "Position"]
@@ -75,9 +76,9 @@ def sections(h, E, T):
     for a, c in zip(cps, cps[1:]):
         r = by[c["id"]]; fin = c is cps[-1]
         out.append(("score-sheet.md", dict(base, label=c["id"], name=B.short(c), **{"from": a["id"]},
-            allowed=r["leg_min"], walk=r["walk_min"], climb=r["climb_min"],
+            allowed=_hmm(r["leg_min"]), walk=r["walk_min"], climb=r["climb_min"], zero_after=_hmm(r["leg_min"] + MAX),
             challenge=c["id"] in ch, rest_visit=not fin and c["id"] not in ch and bool(ch), finish=fin,
-            reckoner=reckoner(r["leg_min"]), teams=sheet_table(h, c["id"] in ch))))
+            teams=sheet_table(h, r["leg_min"], c["id"] in ch))))
     hp, cp, tot = available(h)
     out.append(("master-points.md", dict(base, legs=len(cps) - 1, challenges=len(ch), challenge_list=", ".join(B.challenge_cps(h)) or "none",
                                          available=tot, hike_available=hp, challenge_available=cp, teams=master_table(h))))

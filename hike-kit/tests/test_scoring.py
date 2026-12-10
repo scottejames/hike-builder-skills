@@ -36,11 +36,6 @@ class Points(unittest.TestCase):
     def test_ties_share_a_position(self):
         self.assertEqual(scoring.positions([150, 160, 150, 120]), [2, 1, 2, 4])
 
-    def test_reckoner_counts_down_from_the_time_allowed(self):
-        r = scoring.reckoner(34)
-        self.assertIn("| 34 or less | 20 |", r); self.assertIn("| 35 | 19 |", r)
-        self.assertIn("| 53 | 1 |", r); self.assertIn("| 54 or more | 0 |", r)
-
 
 class Sheets(unittest.TestCase):
     def setUp(self):
@@ -53,16 +48,27 @@ class Sheets(unittest.TestCase):
 
     def test_time_allowed_is_the_leader_pack_leg_time(self):
         cp2 = next(r for r in self.T if r["id"] == "CP2")
-        self.assertIn(f"Time allowed: {cp2['leg_min']} min", self.P["CP2"])
-        self.assertIn("time out at CP1", self.P["CP2"])
+        self.assertIn(f"time allowed 0:{cp2['leg_min']:02d}**", self.P["CP2"])
+        self.assertIn("departure from CP1", self.P["CP2"])
+
+    def test_ready_reckoner_runs_beside_the_teams(self):
+        t = scoring.sheet_table(self.h, 39, False).splitlines()
+        self.assertEqual(t[2], "| 0:39 or less | 20 | 1 | | | | |")
+        self.assertEqual(t[3], "| 0:40 | 19 | 2 | | | | |")
+        self.assertEqual(t[21].split("|")[1:4], [" 0:58 ", " 1 ", "  "])   # 20 rows for the reckoner; teams 1-8 only
+        self.assertEqual(len(t), 22)
+        self.assertIn("0:59 or more scores 0", briefing.render(briefing.load("score-sheet.md"),
+                      dict(self.S[0][1], zero_after=scoring._hmm(59))))
 
     def test_challenge_column_only_where_a_challenge_runs(self):
         self.assertIn("Challenge points", self.P["CP1"])
-        self.assertNotIn("Challenge points", self.P["CP3"]); self.assertIn("No challenge here", self.P["CP3"])
-        self.assertNotIn("Challenge points", self.P["FINISH"]); self.assertIn("No challenge at the finish", self.P["FINISH"])
+        self.assertNotIn("Challenge points", self.P["CP3"]); self.assertIn("No challenge on this visit", self.P["CP3"])
+        self.assertNotIn("Challenge points", self.P["FINISH"]); self.assertIn("Finish: no challenge", self.P["FINISH"])
 
-    def test_a_row_per_team(self):
-        self.assertIn("\n| 8 | |", self.P["CP1"]); self.assertNotIn("\n| 9 | |", self.P["CP1"])
+    def test_more_teams_than_reckoner_rows(self):
+        self.h["teams"]["count"] = 22
+        t = scoring.sheet_table(self.h, 39, True).splitlines()
+        self.assertEqual(len(t), 24); self.assertEqual(t[-1], "|  |  | 22 | | | | | |")
 
     def test_master_points(self):
         t, v = self.S[-1]; m = briefing.render(briefing.load(t), v)

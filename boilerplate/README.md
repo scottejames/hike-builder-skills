@@ -12,7 +12,7 @@ The standard wording for hike documents (the checkpoint briefing, the leader-in-
 | `lic-comms.md` | Page 3: who calls whom |
 | `lic-search-log.md` | Page 4: blank search log, one per missing team |
 | `kit-list.md` | `<slug>_kit_list.pdf`: the full kit list (everyone wears, carries, not allowed, team kit). Only the map sheet changes per hike |
-| `score-sheet.md` | `<slug>_score_sheets.pdf`: one page per checkpoint and the finish (rules, ready reckoner, a row per team) |
+| `score-sheet.md` | `<slug>_score_sheets.pdf`: one page per checkpoint and the finish (a ready reckoner beside a row per team) |
 | `master-points.md` | `<slug>_master_points.pdf`: points available, rules, every team's totals and position |
 | `joining-instructions.md` | `<slug>_joining_instructions.pdf`: the one page for parents and young people |
 | `kit-summary.md` | The short kit list on the team card and leader pack page 4 |
