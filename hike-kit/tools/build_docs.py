@@ -17,8 +17,10 @@ Writes into HIKE_DIR (see hike-kit/documentation-style.md):
   <slug>_leader_pack.pdf, <slug>_team_card.pdf, <slug>_risk_assessment.pdf (when the
   workspace has risk-assessment.yaml; see risk_assessment.py),
   <slug>_staffing.md (editable: names typed into it are kept; see staffing.py),
+  <slug>_prewalk.md and .pdf (what to find out on the pre-walk; answers typed into the .md are kept; see prewalk.py),
   <slug>_signs.pdf (walk-to grid reference signs, one per leg),
-  <slug>_checkpoint_briefing.pdf (staff briefing + a page per checkpoint and marshal, from boilerplate/; see briefing.py), <slug>.gpx, <slug>_map.png
+  <slug>_checkpoint_briefing.pdf (staff briefing + a page per checkpoint and marshal, from boilerplate/; see briefing.py),
+  <slug>_lic_pack.pdf (contacts, safety plan, who calls whom, search log; see lic_pack.py), <slug>.gpx, <slug>_map.png
 
 PDF pipeline (LibreOffice lessons): text pages are separate HTML files that
 use HTML table attributes (CSS borders are ignored) and are converted with
@@ -434,7 +436,7 @@ def page_safety(h, E, T, staff=None):
     return ('<table width="100%" border="0" cellspacing="0" cellpadding="0"><tbody><tr><td width="50%" valign="top" style="padding-right:4mm">'
             + "\n".join(L) + '</td><td width="50%" valign="top">' + "\n".join(R) + "</td></tr></tbody></table>")
 
-def team_card(h, E):
+def team_card(h, E, emergency=""):
     cps = h["checkpoints"]; s = cps[0]; n = len(cps) - 2
     tc = h.get("team_card") or {}
     safety = tc.get("safety") or ["You will cross roads. Stop, gather the whole team, and cross together.",
@@ -455,7 +457,9 @@ def team_card(h, E):
         '<h2>Stay safe</h2><ul>' + "".join(f"<li>{md(k)}</li>" for k in safety) + "</ul>",
         '</td></tr></table>',
         '<h2>Emergency</h2><p><b>Call 999.</b> Tell them the grid reference of the last checkpoint you passed.</p>',
-        '<table width="100%" border="1" cellspacing="0" cellpadding="4">' + box("Leader phone 1") + box("Leader phone 2") + "</table>",
+        '<table width="100%" border="1" cellspacing="0" cellpadding="4">'
+        + box("Emergency number", f'<span style="font-size:150%"><b>{html.escape(emergency)}</b></span>' if emergency else "")
+        + box("Your leader's phone") + "</table>",
     ])
 
 # ---------------------------------------------------------------- walk-to signs
@@ -691,6 +695,13 @@ def main():
         except Exception as e:  # bad hike data shows up in the errors above; don't hide them
             e3, w3 = [f"checkpoint briefing: {e!r}"], []
         err += e3; warn += w3
+    import lic_pack
+    if (h.get("outputs") or {}).get("lic_pack", True):
+        try:
+            e4, w4 = lic_pack.check(h, hd, E, timings(h, E), marshal_timings(h, E))
+        except Exception as e:
+            e4, w4 = [f"leader in charge pack: {e!r}"], []
+        err += e4; warn += w4
     for x in err: print("ERROR:", x)
     for x in warn: print("WARN: ", x)
     T = timings(h, E)
@@ -711,6 +722,15 @@ def main():
         import staffing
         sp, n, named = staffing.write(h, hd, E, T, marshal_timings(h, E), hm)
         print("wrote", sp, f"({n} people, {named} named)"); staff = staffing.names(hd, slug)
+    emergency = staffing.emergency_number(hd, slug) if O.get("staffing", True) else ""
+    if O.get("prewalk", True):  # editable pre-walk sheet: answers typed into it survive every rebuild
+        import prewalk
+        rows = staffing.roles(h, E, T, marshal_timings(h, E), hm) if O.get("staffing", True) else None
+        n_named = len([k for k in staff if not k.startswith("removed:") and k != "EMG"]) if rows else None
+        pw, n, done = prewalk.write(h, hd, staffing.people(rows) if rows else None, n_named)
+        print("wrote", pw, f"({n} items to answer, {done} answered)")
+        prewalk.to_pdf(pw, os.path.join(hd, f"{slug}_prewalk.pdf"), h["hike"]["name"])
+        print("wrote", os.path.join(hd, f"{slug}_prewalk.pdf"))
     title = f"Scout Hike: {h['hike']['name']}"
     p1, p2, p4 = page_checkpoints(h, E, T, warn), page_legs(h, E, T), page_safety(h, E, T, staff)
     sv_on = bool((h.get("streetview") or {}).get("enabled"))
@@ -734,7 +754,7 @@ def main():
             out = os.path.join(hd, f"{slug}_leader_pack.pdf")
             subprocess.run(["pdfunite", *parts, out], check=True); print("wrote", out, f"({pages(out)} pages)")
         if O.get("team_card", True):
-            pdf, fs, ok = fit("team_card", f"{h['hike']['name']}: Team card", team_card(h, E), 1, tmp, sizes=(11, 10.4, 9.8, 9.4, 9.0, 8.6))
+            pdf, fs, ok = fit("team_card", f"{h['hike']['name']}: Team card", team_card(h, E, emergency), 1, tmp, sizes=(11, 10.4, 9.8, 9.4, 9.0, 8.6))
             out = os.path.join(hd, f"{slug}_team_card.pdf"); shutil.copy(pdf, out)
             print("wrote", out, f"({fs}pt)")
         if O.get("signs", True):
@@ -742,8 +762,12 @@ def main():
             print("wrote", out, f"({n} pages)" + ("" if n == want else f" WARNING: expected {want}, one per leg"))
         if O.get("checkpoint_briefing", True):
             out = os.path.join(hd, f"{slug}_checkpoint_briefing.pdf")
-            n, want, bfs = briefing.build(h, E, T, marshal_timings(h, E), staff, R, out, tmp)
+            n, want, bfs = briefing.build(h, E, T, marshal_timings(h, E), staff, R, out, tmp, emergency)
             print("wrote", out, f"({n} pages, {bfs}pt)" + ("" if n == want else f" WARNING: expected {want}, one per section"))
+        if O.get("lic_pack", True):
+            out = os.path.join(hd, f"{slug}_lic_pack.pdf")
+            n, want, lfs = lic_pack.build(h, hd, E, T, marshal_timings(h, E), out, tmp)
+            print("wrote", out, f"({n} pages, {lfs}pt)" + ("" if n == want else f" WARNING: expected {want}, one per section"))
         if O.get("risk_assessment", True) and ra_base is not None:
             out = os.path.join(hd, f"{slug}_risk_assessment.pdf")
             print("wrote", out, f"({RA.build(h, hd, out, ra_base)} pages)")

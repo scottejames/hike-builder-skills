@@ -1,9 +1,9 @@
 <!--
-Values: hike_name, date, offsets (true when times are +h:mm from the first start), lic, challenges (true when hike.yaml sets checkpoint_challenges: true)
+Values: hike_name, date, offsets (true when times are +h:mm from the first start), lic, emergency (the emergency phone number), challenges (true when hike.yaml sets checkpoint_challenges: true)
 -->
 # Checkpoint staff briefing: {{hike_name}}
 
-{{#if date}}**Date:** {{date}} · {{/if}}**Leader in charge:** {{lic}}
+{{#if date}}**Date:** {{date}} · {{/if}}**Leader in charge:** {{lic}} · **Emergency phone:** {{emergency}}
 
 Thank you for helping. Please read this page, your own page in this pack and the event risk assessment before the day.
 {{#if offsets}}
@@ -53,5 +53,5 @@ No start time is set yet, so times in this pack count from the first team's star
 ## Emergency
 
 - **Serious injury or incident:** call 999 first, giving the grid reference, then phone the leader in charge. The leader in charge follows the Scouts Purple Card procedure.
-- **Anything else:** phone the leader in charge.
+- **Anything else:** phone the leader in charge on the emergency phone.
 - Never be alone with one young person.

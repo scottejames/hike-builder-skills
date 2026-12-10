@@ -72,11 +72,14 @@ def to_html(text):
                 rows.append([c.strip() for c in lines[i].strip().strip("|").split("|")]); i += 1
             head = len(rows) > 1 and all(re.fullmatch(r":?-+:?", c) for c in rows[1])
             body = rows[2:] if head else rows
+            dashes = [c.count("-") for c in rows[1]] if head else []
+            widths = [f"{100*d/sum(dashes):.0f}%" for d in dashes] if len(set(dashes)) > 1 else []   # |----|--| sets widths
             t = ['<table width="100%" border="1" cellspacing="0" cellpadding="3">']
-            if head and any(rows[0]): t.append("<tr>" + "".join(f"<th>{inline(c)}</th>" for c in rows[0]) + "</tr>")
+            if head and any(rows[0]):
+                t.append("<tr>" + "".join(f'<th{f" width=\"{widths[j]}\"" if widths else ""}>{inline(c)}</th>' for j, c in enumerate(rows[0])) + "</tr>")
             for r in body:
-                tall = any(c == BLANK for c in r)   # room to write by hand
-                t.append("<tr>" + "".join(f'<td{" width=\"27%\"" if j == 0 and len(r) == 2 else ""}{" height=\"30\"" if tall else ""}>'
+                tall = any(c in ("", BLANK) for c in r)   # room to write by hand
+                t.append("<tr>" + "".join(f'<td{f" width=\"{widths[j]}\"" if widths else " width=\"27%\"" if j == 0 and len(r) == 2 else ""}{" height=\"30\"" if tall else ""}>'
                                           f'{"" if c == BLANK else inline(c)}</td>' for j, c in enumerate(r)) + "</tr>")
             o.append(B.cellp("".join(t) + "</table>")); continue
         if l.startswith("- "):
@@ -96,7 +99,7 @@ def _near(h, c, cover_m):
     return [x for x in h.get("road_crossings") or []
             if x.get("supervised_by") and abs(x["km"] - c["km"]) * 1000 <= cover_m]
 
-def sections(h, E, T, MT, staff, R=None):
+def sections(h, E, T, MT, staff, R=None, emergency=""):
     """[(template name, values)] for the whole briefing, in order."""
     H = h["hike"]; C = B.cpmap(h); cps = h["checkpoints"]
     base = dict(hike_name=H["name"], date=str(H["date"]) if H.get("date") else "",
@@ -104,7 +107,7 @@ def sections(h, E, T, MT, staff, R=None):
     role = {r["ID"]: r for r in staffing.roles(h, E, T, MT, B.hm)}
     signs = {s["at"]: s for s in B.sign_list(h, R)}
     by = {r["id"]: r for r in T}
-    out = [("checkpoint-briefing.md", dict(base, lic=staff.get("LIC"), challenges=bool(h.get("checkpoint_challenges"))))]
+    out = [("checkpoint-briefing.md", dict(base, lic=staff.get("LIC"), emergency=emergency, challenges=bool(h.get("checkpoint_challenges"))))]
 
     groups, seen = [], set()
     for c in cps:
@@ -158,11 +161,11 @@ def sections(h, E, T, MT, staff, R=None):
     return out
 
 # ---------------------------------------------------------------- check and build
-def check(h, E, T, MT, staff, R=None):
+def check(h, E, T, MT, staff, R=None, emergency=""):
     """(errors, warnings): every template renders, and which places still need pre-walk details."""
     err, warn, name = [], [], "?"
     try:
-        for name, ctx in sections(h, E, T, MT, staff, R): render(load(name), ctx)
+        for name, ctx in sections(h, E, T, MT, staff, R, emergency): render(load(name), ctx)
     except KeyError as e:
         err.append(f"boilerplate: {name} uses {{{{{e.args[0]}}}}}, which the build doesn't supply")
     except FileNotFoundError as e:
@@ -174,19 +177,22 @@ def check(h, E, T, MT, staff, R=None):
     if now3: warn.append("checkpoint briefing: no what3words for " + ", ".join(now3))
     return err, warn
 
-def build(h, E, T, MT, staff, R, out_pdf, tmp):
-    """Write the briefing PDF: one page per section, all at the same font size. Returns (pages, sections)."""
-    title = f"Checkpoint briefing: {h['hike']['name']}"
-    bodies = [to_html(render(load(name), ctx)) for name, ctx in sections(h, E, T, MT, staff, R)]
-    sizes = (10.5, 10.0, 9.4, 9.0, 8.6, 8.2)
-    fits = [B.fit(f"brief{k}", title, b, 1, tmp, sizes=sizes, quiet=True) for k, b in enumerate(bodies)]
+def build_pages(title, bodies, out_pdf, tmp, prefix="sec", sizes=(10.5, 10.0, 9.4, 9.0, 8.6, 8.2)):
+    """One page per HTML body, all at one font size (the largest at which every page fits), merged
+    into out_pdf. Returns (pages, sections, font size)."""
+    fits = [B.fit(f"{prefix}{k}", title, b, 1, tmp, sizes=sizes, quiet=True) for k, b in enumerate(bodies)]
     fs = min(f[1] for f in fits)
     parts = []
     for k, (b, (pdf, f, ok)) in enumerate(zip(bodies, fits)):
-        if not ok: print(f"WARNING: briefing page {k+1} still overflows one page at {fs}pt - shorten its text")
-        parts.append(pdf if f == fs else B.fit(f"brief{k}", title, b, 1, tmp, sizes=(fs,), quiet=True)[0])
+        if not ok: print(f"WARNING: {prefix} page {k+1} still overflows one page at {fs}pt - shorten its text")
+        parts.append(pdf if f == fs else B.fit(f"{prefix}{k}", title, b, 1, tmp, sizes=(fs,), quiet=True)[0])
     subprocess.run(["pdfunite", *parts, out_pdf], check=True)
     return B.pages(out_pdf), len(bodies), fs
+
+def build(h, E, T, MT, staff, R, out_pdf, tmp, emergency=""):
+    """Write the briefing PDF: one page per section, all at the same font size. Returns (pages, sections, size)."""
+    bodies = [to_html(render(load(name), ctx)) for name, ctx in sections(h, E, T, MT, staff, R, emergency)]
+    return build_pages(f"Checkpoint briefing: {h['hike']['name']}", bodies, out_pdf, tmp, prefix="brief")
 
 def main():
     import tempfile, shutil, yaml

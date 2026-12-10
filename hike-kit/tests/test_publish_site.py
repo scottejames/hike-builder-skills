@@ -30,6 +30,12 @@ class SignsOnSite(unittest.TestCase):
             page = publish_site.hike_page(yaml.safe_load(open(EXAMPLE)), "ditchling-stanmer", have, d)
             self.assertIn('<a href="ditchling-stanmer_checkpoint_briefing.pdf">Checkpoint briefing (PDF)</a>', page)
 
+    def test_lic_pack_pdf_is_collected_and_linked(self):
+        with tempfile.TemporaryDirectory() as d:
+            have = self.built(d, ["ditchling-stanmer_leader_pack.pdf", "ditchling-stanmer_lic_pack.pdf"])
+            page = publish_site.hike_page(yaml.safe_load(open(EXAMPLE)), "ditchling-stanmer", have, d)
+            self.assertIn('<a href="ditchling-stanmer_lic_pack.pdf">Leader-in-charge pack (PDF)</a>', page)
+
     def test_no_link_when_signs_not_built(self):
         with tempfile.TemporaryDirectory() as d:
             have = self.built(d, ["ditchling-stanmer_leader_pack.pdf"])

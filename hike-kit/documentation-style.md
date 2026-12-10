@@ -11,7 +11,9 @@ This file defines exactly what **documentMyHike** produces and how it's written.
 | `<slug>_risk_assessment.pdf` | Event risk assessment: the group's base hazards plus this route's own risks (needs `risk-assessment.yaml` in the workspace) | 3–4, landscape |
 | `<slug>_signs.pdf` | Walk-to grid reference signs: one per leg, shown at the checkpoint teams leave from | one per leg, landscape |
 | `<slug>_checkpoint_briefing.pdf` | Staff briefing, then a page for each staffed place and each crossing marshal, with its site risk assessment | 1 + one per place + one per marshal |
+| `<slug>_lic_pack.pdf` | Leader-in-charge pack: contacts, safety plan, who calls whom, search log | 4 |
 | `<slug>_staffing.md` | Staffing sheet: one row per person needed, with columns for names, mobiles and notes that the user fills in | – |
+| `<slug>_prewalk.md` / `.pdf` | Pre-walk sheet: only what is still unknown, to find out on the pre-walk. The user fills in the `.md`; the PDF is to print and carry. Not on the website | 2, landscape |
 | `<slug>.gpx` | Route track, checkpoints and turn points, for OS Maps import | – |
 | `<slug>_map.png` | Contour map with checkpoint and turn markers | – |
 | `streetview/` | 4 Street View images per checkpoint location (N, E, S, W) | – |
@@ -50,8 +52,36 @@ Written by `tools/staffing.py` on every build (`outputs.staffing`, default true)
 - **FIN** finish leader.
 - **CP1, CP2 …** one checkpoint leader per checkpoint. A shared checkpoint (e.g. CP1/CP3) is one row.
 - **M1, M2 …** one crossing marshal per significant road crossing (rule 23). A checkpoint leader never doubles as a marshal.
+- **EMG** the emergency phone (not a person: Mobile is the number on the team cards, Name who carries it); **PCC** Purple Card contact, on call; **LFA** lead first aider; **SR1, SR2** search & rescue drivers.
 
 Columns: ID · Role · Location · Grid ref · In place by · Until · Name · Mobile · Notes. Times match the leader pack's opening and closing times. The user edits Name, Mobile and Notes and writes under "## Planning notes". A rebuild keeps those (matched by ID); a role that disappears after a route change moves to "## Removed roles". Names filled in here appear in the leader pack's checkpoint log and on the website. The `.md` is the only local copy; `publish_site.py` renders it to a landscape PDF (`<slug>_staffing.pdf`) for the website at deploy time and never uploads the `.md`.
+
+## Pre-walk sheet (Markdown, plus a PDF to carry)
+
+Written by `tools/prewalk.py` on every build (`outputs.prewalk`, default true). It is the list of what to find out on the pre-walk, and it is kept **as small as possible**: anything with a sensible default is a default, not a question, and a **blank answer always means "fine as written" or "the default stands"**. Sections, each left out when empty:
+
+- **People** (one line under the intro): the staffing headcount and how many are named. Names and mobiles go on the staffing sheet, never here.
+- **Must answer** (no default): hike date, first team start, pre-walk date, and the number of teams if `teams.count` is null. A row goes once `hike.yaml` has the value.
+- **Route checks:** every sentence that asks for a pre-walk check (matching "pre-walk", "not yet confirmed/arranged/booked", "unconfirmed", "not known" or "confirm before") in checkpoint `location` and `access`, marshal `access`, road crossing `note`, leg directions, `safety`, the OS map line and `route.verification`, in that order. Only the matching sentence is shown (with the sentence before it if it's a bare "Check on the pre-walk."; safety notes in full). A sentence already listed is not repeated. Risk assessment text, leader notes and the brief are never read: they repeat the same checks.
+- **Each place:** one row per checkpoint place still without a `site_ra` (a shared or same-grid place, e.g. CP1/CP3 or START/FINISH, is one row): mobile signal, landowner, hazards. Blank means signal OK, landowner not recorded, nothing hazardous.
+- **Defaults:** number of teams, start interval, checkpoint challenges (off), and, while unset, RA assessor (the leader in charge), RA date (the pre-walk date) and next review (12 months after the RA date). Write in "Change to" only to change one.
+
+A rebuild regenerates the rows but keeps every answer (matched by ID) and anything under "## Notes". An answer whose row has gone (the hike changed, or the value is now in `hike.yaml`) moves to "## Earlier answers"; the user deletes each once dealt with.
+
+**Row IDs** are stable and say where the answer belongs in `hike.yaml`, so the event step (the future skill that turns a planned hike into an event) can write the answers back:
+
+| ID | Goes to |
+|---|---|
+| `date`, `first_start`, `teams`, `interval` | `hike.date`, `teams.first_start`, `teams.count`, `teams.start_interval_min` |
+| `prewalk_date`, `ra_assessor`, `ra_date`, `ra_review` | `risk_assessment.prewalk_date`, `.assessor`, `.date`, `.next_review` |
+| `challenges` | `checkpoint_challenges` |
+| `<CP>.location`, `<CP>.access` | that checkpoint's `location` / `access` (rewrite the sentence with what was found) |
+| `<M>.access` | that marshal's `access` |
+| `crossing.<supervisor>` (`.2`, `.3` … if one supervisor has several) | that `road_crossings` entry's `note` |
+| `leg<n>.<point>` | leg n's direction row for that point |
+| `safety<k>` | the k-th `safety` note |
+| `map`, `route` | `hike.map`, `route.verification` |
+| `site.<ids>` (e.g. `site.CP1/CP3`) | `site_ra` of those checkpoints (Signal and Hazards → `hazards`, Landowner → `landowner`) |
 
 ## Walk-to signs (landscape, one page per leg)
 
@@ -70,6 +100,19 @@ The standard wording lives in `boilerplate/` at the top of the repo (see its REA
 - **One page per staffed place** (`checkpoint-page.md`): START, each checkpoint (a place visited twice is one page, "CP1 / CP3") and FINISH. Grid ref, what3words (from `tools/w3w.py`), where, parking, in place by and until (the same as the staffing sheet), the grid ref to give (the same as the signs; both visits for a shared place), staff name and mobile, toilet stop and foot-only notes, the **site risk assessment**, leader notes naming the place, and role notes for the start, the last checkpoint ("phone for your lift") and the finish.
 - **Site risk assessment:** description, landowner, hazards, who is at risk, controls and comments from `site_ra`. The build adds what it knows: each supervised road crossing within `crossing_cover_m` of the place **along the route** (and who sees teams across), and "no vehicle access" for a foot-only place. Anything still unknown prints as an empty, taller box to fill in on the pre-walk.
 - **One page per crossing marshal** (`marshal-page.md`): road, grid ref, parking, times, and the marshal's job.
+
+## Leader-in-charge pack (portrait, 4 pages)
+
+Wording in `boilerplate/lic-*.md`; `tools/lic_pack.py` fills in the hike's values. One font size for all pages.
+
+1. **Contacts:** the emergency phone number, then every role on the staffing sheet in its order, with name, mobile, where and times. Empty names and mobiles print as boxes to write in.
+2. **Safety plan:** who's on call (Purple Card contact, lead first aider, search & rescue drivers), the places a vehicle can reach (checkpoints with vehicle access, each place once), what to do when a team is late or lost, searching, injury (nearest A&E and minor injuries unit), stopping the hike, afterwards.
+3. **Who calls whom:** a table of what happens, who calls, and who they call.
+4. **Search log:** a blank form, one per missing team.
+
+## Emergency number
+
+The **EMG** row of the staffing sheet is the emergency phone: its Mobile is the number, its Name who carries it. Team cards, the checkpoint briefing and the leader-in-charge pack print the EMG number, or the leader in charge's mobile if EMG is empty, or a box to fill in.
 
 ## Team card (1 page)
 

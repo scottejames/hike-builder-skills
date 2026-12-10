@@ -9,7 +9,9 @@ Claude Code skills for planning a **scout checkpoint hike** in Great Britain and
   - **walk-to grid reference signs**: one big landscape sign per leg for the start and each checkpoint to display, with separate signs for each visit to a place visited twice
   - **an event risk assessment PDF**: your group's base risk assessment (kept privately in the workspace as `risk-assessment.yaml`) plus the hazards unique to the route
   - **a checkpoint briefing**: one page every checkpoint leader and marshal reads, then a page for each checkpoint (times, grid ref to give, parking, site risk assessment, what to do at the start, last checkpoint and finish) and each marshal. The standard wording is in [`boilerplate/`](boilerplate/), so you edit it once for every hike
-  - **a staffing sheet** (`<slug>_staffing.md`): every person needed (leader in charge, booking-in leader who also runs the start, finish leader, one per checkpoint, one marshal per significant road crossing) with place and in-place time. You fill in names and mobiles; rebuilds keep them. The website gets a PDF of it
+  - **a leader-in-charge pack**: contacts for everyone on the day, a safety plan (late or lost teams, searching, injury, stopping the hike), who calls whom, and a blank search log
+  - **a staffing sheet** (`<slug>_staffing.md`): every person needed (leader in charge, Purple Card contact, lead first aider, search & rescue drivers, booking-in leader who also runs the start, finish leader, one per checkpoint, one marshal per significant road crossing) with place and in-place time. You fill in names and mobiles; rebuilds keep them. The website gets a PDF of it
+  - **a pre-walk sheet** (`<slug>_prewalk.md`, with a PDF to print): only what is still unknown (date, start time, every "check on the pre-walk" note, signal and landowner at each place) with sensible defaults for everything else. A blank answer means fine as written; rebuilds keep your answers. Not published
   - **a GPX file** for OS Maps
 - **`/publishHikes`** (optional) publishes every documented hike to a small password-protected website on AWS Amplify Hosting, so other leaders can view the routes and download the packs. It needs the AWS CLI and a one-off setup described in [`skills/publishHikes/SKILL.md`](skills/publishHikes/SKILL.md).
 
@@ -21,7 +23,7 @@ The planning rules include toilets at halfway, no walking along roads, bridleway
 hikeBuilder/            <- this repo (public)
   skills/planAHike/  skills/documentMyHike/  skills/publishHikes/
   hike-kit/             tools, rules, style spec, templates, worked example
-  boilerplate/          standard wording for documents (checkpoint briefing)
+  boilerplate/          standard wording for documents (checkpoint briefing, leader-in-charge pack)
   install.sh
 
 ~/Projects/hiking/      <- your workspace (private, never pushed)

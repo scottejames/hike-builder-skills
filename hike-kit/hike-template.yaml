@@ -138,4 +138,6 @@ outputs:
   map: true
   signs: true                  # <slug>_signs.pdf: walk-to grid reference signs, one per leg
   checkpoint_briefing: true    # <slug>_checkpoint_briefing.pdf: staff briefing + a page per checkpoint and marshal
+  lic_pack: true               # <slug>_lic_pack.pdf: contacts, safety plan, who calls whom, search log
   staffing: true               # <slug>_staffing.md: who is needed where; you fill in names (kept on rebuild)
+  prewalk: true                # <slug>_prewalk.md + .pdf: what to find out on the pre-walk; you fill in answers (kept on rebuild)

@@ -6,6 +6,10 @@ Usage:
 
 Roles come from hike.yaml, one person each:
   LIC     Leader in charge
+  EMG     Emergency phone: not a person. Mobile is the number printed on every team card; Name is who carries it
+  PCC     Purple Card contact: on call, away from the event, for a serious incident
+  LFA     Lead first aider
+  SR1-2   Search & rescue drivers
   BOOK    Booking-in leader: runs the START, then books teams in at the finish
   FIN     Finish leader
   CPn     one checkpoint leader per checkpoint (a shared checkpoint, e.g. CP1/CP3, is one person)
@@ -82,7 +86,14 @@ def roles(h, E, T, MT, hm):
                 "Until": f"START until {last_start}; FINISH from {t(by['FINISH'], 'open')} until {until(by['FINISH'])}"}),
         dict(ID="FIN", Role="Finish leader", Location=F["name"],
              **{"Grid ref": F["grid_ref"], "In place by": t(by["FINISH"], "open"), "Until": until(by["FINISH"])}),
-    ]
+        dict(ID="EMG", Role="Emergency phone: the number on every team card. Mobile is its number, Name who carries it (usually the leader in charge)",
+             Location="With the leader in charge", **{"Grid ref": "", "In place by": t(by["START"], "open"), "Until": "all teams finished"}),
+        dict(ID="PCC", Role="Purple Card contact: on call for a serious incident", Location="On call, away from the event",
+             **{"Grid ref": "", "In place by": t(by["START"], "open"), "Until": "all teams finished"}),
+        dict(ID="LFA", Role="Lead first aider", Location=f"Event base: {S['name']}, ready to drive to a casualty",
+             **{"Grid ref": S["grid_ref"], "In place by": t(by["START"], "open"), "Until": "all teams finished"}),
+    ] + [dict(ID=f"SR{i}", Role="Search & rescue driver", Location=f"Event base: {S['name']}, ready to drive",
+              **{"Grid ref": S["grid_ref"], "In place by": t(by["START"], "open"), "Until": "all teams finished"}) for i in (1, 2)]
     seen = set()
     for c in cps[1:-1]:
         if c["id"] in seen: continue
@@ -97,6 +108,19 @@ def roles(h, E, T, MT, hm):
         out.append(dict(ID=m["id"], Role="Crossing marshal", Location=m["name"],
                         **{"Grid ref": m["grid_ref"], "In place by": t(r, "open"), "Until": until(r)}))
     return out
+
+def people(rows):
+    """How many people the roles need: every row except EMG (a phone, carried by one of them)."""
+    return sum(1 for r in rows if r["ID"] != "EMG")
+
+def contact(hd, slug, rid):
+    """(name, mobile) typed into the sheet for one role ID, or ('', '')."""
+    r = parse(path(hd, slug))[0].get(rid) or {}
+    return r.get("Name", ""), r.get("Mobile", "")
+
+def emergency_number(hd, slug):
+    """The number for team cards: the EMG phone, else the leader in charge's mobile, else ''."""
+    return contact(hd, slug, "EMG")[1] or contact(hd, slug, "LIC")[1]
 
 def write(h, hd, E, T, MT, hm):
     """(Re)write the sheet, keeping what people typed. Returns (path, people, filled)."""
@@ -113,8 +137,10 @@ def write(h, hd, E, T, MT, hm):
     lines = [f"# Staffing: {H['name']}", "",
              f"Date: {H.get('date') or 'not set'} · Teams: {ts.get('count') or 'not set'}, starting every {ts.get('start_interval_min', 0)} min"
              f" from {ts.get('first_start') or 'the first start (times below are offsets)'}", "",
-             f"**{len(R)} people needed:** leader in charge, booking-in leader (also runs the start), finish leader, "
-             f"{n_cp} checkpoint leader{'s' if n_cp != 1 else ''} and {n_m} crossing marshal{'s' if n_m != 1 else ''} (rule 23).", "",
+             f"**{people(R)} people needed:** leader in charge, Purple Card contact (on call), lead first aider, 2 search & rescue drivers, "
+             f"booking-in leader (also runs the start), finish leader, "
+             f"{n_cp} checkpoint leader{'s' if n_cp != 1 else ''} and {n_m} crossing marshal{'s' if n_m != 1 else ''} (rule 23). "
+             "**EMG** is the emergency phone, not a person: its number goes on every team card.", "",
              "Fill in **Name**, **Mobile** and **Notes**. Rebuilding the hike keeps them (matched by ID) and refreshes the other columns.", "",
              "| " + " | ".join(COLS) + " |", "|" + "|".join("---" for _ in COLS) + "|"]
     lines += ["| " + " | ".join(clean(r.get(k, "")) for k in COLS) + " |" for r in R]
@@ -123,7 +149,7 @@ def write(h, hd, E, T, MT, hm):
         lines += [REMOVED_H, "These roles are no longer on the route. Move the people to a new role or delete these lines.", ""]
         lines += [f"- **{o['ID']}** ({o.get('Role', '')}): " + ", ".join(o[k] for k in KEEP if o.get(k)) for o in gone] + [""]
     open(p, "w").write("\n".join(lines))
-    return p, len(R), sum(1 for r in R if r["Name"])
+    return p, people(R), sum(1 for r in R if r["Name"] and r["ID"] != "EMG")
 
 PDF_CSS = """
   @page { size: A4 landscape; margin: 10mm; }
@@ -141,8 +167,10 @@ PDF_CSS = """
 WIDTHS = {"ID": "6%", "Role": "17%", "Location": "17%", "Grid ref": "8%", "In place by": "6%", "Until": "13%",
           "Name": "12%", "Mobile": "10%"}
 
-def to_pdf(md_path, out_pdf):
-    """Render the Markdown sheet as a landscape A4 PDF (for the website; nothing is written next to the .md)."""
+def to_pdf(md_path, out_pdf, title="Staffing", widths=None):
+    """Render a Markdown sheet (headings, paragraphs, bullets, tables) as a landscape A4 PDF.
+    Used for the staffing sheet on the website and the printable pre-walk sheet."""
+    W = widths or WIDTHS
     import html, shutil, tempfile
     from build_docs import md, cellp, soffice
     o, table, ul = [], [], False
@@ -151,7 +179,7 @@ def to_pdf(md_path, out_pdf):
         if not table: return
         hdr, body = table[0], [r for r in table[1:] if not set("".join(r)) <= set("-: ")]
         o.append('<table width="100%" border="1" cellspacing="0" cellpadding="3"><tr>'
-                 + "".join(f'<th width="{WIDTHS.get(c, "")}">{html.escape(c)}</th>' for c in hdr) + "</tr>"
+                 + "".join(f'<th width="{W.get(c, "")}">{md(c)}</th>' for c in hdr) + "</tr>"
                  + "".join('<tr>' + "".join(f'<td height="24">{md(c)}</td>' for c in r) + "</tr>" for r in body) + "</table>")
         table = []
     for line in open(md_path).read().splitlines():
@@ -167,7 +195,7 @@ def to_pdf(md_path, out_pdf):
         elif t: o.append(f"<p>{md(t)}</p>")
     flush()
     if ul: o.append("</ul>")
-    doc = (f'<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><title>Staffing</title><style>{PDF_CSS}</style>'
+    doc = (f'<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><title>{html.escape(title)}</title><style>{PDF_CSS}</style>'
            f'</head><body>\n{cellp(chr(10).join(o))}\n</body></html>')
     tmp = tempfile.mkdtemp(prefix="hikedocs_staff_")
     try:
