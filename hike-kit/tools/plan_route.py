@@ -47,13 +47,17 @@ def compass(b):
 
 def cls(t):
     hw = t.get("highway"); des = t.get("designation", "")
-    if hw in ("steps", "corridor", "motorway", "trunk", "trunk_link", "proposed", "construction", "platform"):
+    if hw in ("corridor", "motorway", "trunk", "trunk_link", "proposed", "construction", "platform"):
         return None
-    if t.get("access") in ("private", "no") or t.get("foot") == "no":
+    if t.get("foot") == "no":
+        return None
+    # access=no/private usually means "no vehicles": walkers keep a public right of way or an explicit foot tag
+    public = any(k in des for k in ("footpath", "bridleway", "byway"))
+    if t.get("access") in ("private", "no") and not public and t.get("foot") not in ("yes", "designated", "permissive"):
         return None
     if "bridleway" in des or hw == "bridleway" or "byway" in des: return "bridleway"
     if "footpath" in des: return "footpath"
-    if hw in ("track", "path", "footway", "cycleway", "pedestrian"): return "path"
+    if hw in ("track", "path", "footway", "cycleway", "pedestrian", "steps"): return "path"
     if hw in ("service", "unclassified", "residential", "living_street"): return "lane"
     return "road"
 
