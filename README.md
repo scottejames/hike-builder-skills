@@ -3,6 +3,7 @@
 Claude Code skills for planning a **scout checkpoint hike** in Great Britain and producing its paperwork.
 
 - **`/planAHike`** asks you about the area, distance, section, teams and toilet stop. It then designs a route on bridleways using OpenStreetMap data, checks it against your editable planning rules, and opens a **route preview PDF** (map, checkpoint table, rule breaches, pre-walk checks) for you to approve. The approved hike is saved as a single `hike.yaml`.
+- **`/planFromGpx <route.gpx>`** starts from a route you have already drawn. It matches the GPX to OpenStreetMap paths, checks it against the same rules, suggests checkpoints, and for each rule it breaks says where and suggests a fix or an exception, then saves the same `hike.yaml`. If part of the GPX is not on a mapped path walkers may use, it says so and stops: it never re-routes to make the route fit.
 - **`/documentMyHike`** turns that `hike.yaml` into:
   - **a leader pack PDF:** checkpoint table with 6-figure grid refs, leg-by-leg directions, a contour map, opening and closing times for staggered starts, safety and kit notes, and Street View photos of each checkpoint
   - **a one-page team card**
@@ -25,7 +26,7 @@ The planning rules include toilets at halfway, no walking along roads, bridleway
 
 ```
 hikeBuilder/            <- this repo (public)
-  skills/planAHike/  skills/documentMyHike/  skills/publishHikes/
+  skills/planAHike/  skills/planFromGpx/  skills/documentMyHike/  skills/publishHikes/
   hike-kit/             tools, rules, style spec, templates, worked example
   boilerplate/          standard wording for documents (checkpoint briefing, leader-in-charge pack)
   install.sh
@@ -133,7 +134,7 @@ Start Claude Code in the workspace once and approve the servers in `.mcp.json` w
 
 ```sh
 cd ~/Projects/hiking && claude
-> /planAHike
+> /planAHike                   # or: /planFromGpx path/to/route.gpx
 > /documentMyHike <hike-name>
 > /publishHikes                # optional: update the leaders' website
 ```

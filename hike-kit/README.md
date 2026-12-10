@@ -1,8 +1,9 @@
 # Hike kit
 
-The tools, rules and templates behind the **/planAHike**, **/documentMyHike** and **/publishHikes** skills. For installation and the MCP servers they need, see the [project README](../README.md).
+The tools, rules and templates behind the **/planAHike**, **/planFromGpx**, **/documentMyHike** and **/publishHikes** skills. For installation and the MCP servers they need, see the [project README](../README.md).
 
 - **/planAHike** interviews you, designs and checks a route, shows you a route preview, then writes `<workspace>/<slug>/hike.yaml`.
+- **/planFromGpx** does the same from a GPX route you already have: it keeps to your line, explains each rule breach with a suggested fix, and stops with NOT POSSIBLE if the GPX leaves OpenStreetMap paths walkers may use.
 - **/documentMyHike** reads a `hike.yaml` and builds the leader pack PDF, the team card, the walk-to signs, the checkpoint briefing, the leader-in-charge pack, the risk assessment PDF, the kit list, the staffing sheet, the pre-walk sheet, a GPX file, the map and, if enabled, Street View photos.
 - **/publishHikes** puts every documented hike on the leaders' password-protected website.
 
@@ -24,6 +25,7 @@ The tools, rules and templates behind the **/planAHike**, **/documentMyHike** an
 | `osm_fetch.py --around LAT,LON --radius-km 4 --out DIR/.osm [--refresh]` | Fills the OSM cache from Overpass, with mirrors and retries. It re-fetches when the cache is missing, stale, or covers a different area |
 | `facilities.py DIR/.osm` | Lists scout huts, toilets, parking, cafés and water, plus points where bridleways meet roads, with grid refs |
 | `plan_route.py DIR/.osm "START@..;CP1@..;FINISH@.." --junctions` | Bridleway-preferring router. Reports legs, surfaces, decision points and lost-risk. Saves nothing |
+| `gpx_route.py ROUTE.gpx --osm DIR/.osm [--checkpoints "CP1@..;CP2@.."]` | Matches a GPX to OSM paths and prints the routing points that reproduce it, its waypoints and candidate checkpoint places along it. Prints NOT POSSIBLE (exit 2) where the GPX leaves paths walkers may use, or a checkpoint is off the route |
 | `render_map.py DIR/.osm "points" out.png` | Quick contour map of a set of routing points |
 | `preview.py DIR candidate.yaml --open` | 2-page route preview PDF (table, breaches, pre-walk checks, map) shown before any route decision |
 | `osgb.py LAT,LON` | 6-figure OS grid reference |

@@ -25,6 +25,7 @@ brief:                       # every interview answer, kept as given
   toilet_preference: ""      # public toilets / named scout hut / confirmed café
   base: ""                   # start/finish preference, e.g. a scout hut
   streetview: no             # yes | no  (Google bills each image)
+  source_gpx: ""             # /planFromGpx only: the GPX file the route was matched from (kept where it was)
   notes: ""
   exceptions: []             # rule breaches you approved, e.g. "CP1 is on foot only (accepted: …)"
                              # build_docs reads these: include "toilet" or "guide" to silence those checks

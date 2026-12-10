@@ -1,6 +1,6 @@
 # Hike planning rules
 
-Edit this file to change how hikes are planned and checked. **planAHike** applies every rule when it designs a route. **documentMyHike** re-checks the measurable ones and warns about breaches in the leader pack.
+Edit this file to change how hikes are planned and checked. **planAHike** applies every rule when it designs a route; **planFromGpx** checks a drawn route against them and explains each breach. **documentMyHike** re-checks the measurable ones and warns about breaches in the leader pack.
 
 Rules marked **MUST** block a plan. Breaking one needs your explicit OK, and that OK is recorded in the YAML under `brief.exceptions`. Rules marked **SHOULD** are strong preferences: the planner explains any breach when it proposes the route.
 

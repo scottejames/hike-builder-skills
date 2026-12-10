@@ -19,11 +19,10 @@ def centre(e):
     c = e.get("center", e)
     return c["lat"], c["lon"]
 
-def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("osm_dir"); ap.add_argument("--known-huts")
-    a = ap.parse_args()
-    pois = json.load(open(os.path.join(a.osm_dir, "pois.json")))["elements"]
+def collect(osm_dir, known_huts=None):
+    """Return (groups, road_access): groups maps a heading to [(name, lat, lon, extra)];
+    road_access is [((lat, lon), road names)] where a bridleway/byway meets a public road."""
+    pois = json.load(open(os.path.join(osm_dir, "pois.json")))["elements"]
     groups = collections.defaultdict(list)
     for e in pois:
         t = e.get("tags", {}); am = t.get("amenity"); lat, lon = centre(e)
@@ -42,17 +41,12 @@ def main():
             groups["CAFES / PUBS (toilets for customers)"].append((name or am, lat, lon, f"{am} {t.get('opening_hours','')}".strip()))
         elif am == "drinking_water":
             groups["DRINKING WATER"].append((name or "tap", lat, lon, ""))
-    if a.known_huts and os.path.exists(a.known_huts):
+    if known_huts and os.path.exists(known_huts):
         import yaml
-        for h in (yaml.safe_load(open(a.known_huts)) or {}).get("huts") or []:
+        for h in (yaml.safe_load(open(known_huts)) or {}).get("huts") or []:
             if h.get("lat") and h.get("lon"):
                 groups["KNOWN HUTS (from known-huts.yaml)"].append((h["name"], h["lat"], h["lon"], f"toilets={h.get('toilets')} contact={h.get('contact','')}"))
-    for g, items in groups.items():
-        print(f"== {g}")
-        for n, la, lo, x in items:
-            print(f"  {gridref(la, lo)}  {la:.5f},{lo:.5f}  {n}  {x}")
-    # road access points
-    ways = json.load(open(os.path.join(a.osm_dir, "ways.json")))["elements"]
+    ways = json.load(open(os.path.join(osm_dir, "ways.json")))["elements"]
     rn = collections.defaultdict(set); bn = set()
     for e in ways:
         t = e["tags"]; g = [(q["lat"], q["lon"]) for q in e["geometry"]]
@@ -65,6 +59,17 @@ def main():
     for x in sorted(p for p in bn if p in rn):
         if all(abs(x[0] - o[0]) > 0.002 or abs(x[1] - o[1]) > 0.003 for o, _ in pts):
             pts.append((x, rn[x]))
+    return groups, pts
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("osm_dir"); ap.add_argument("--known-huts")
+    a = ap.parse_args()
+    groups, pts = collect(a.osm_dir, a.known_huts)
+    for g, items in groups.items():
+        print(f"== {g}")
+        for n, la, lo, x in items:
+            print(f"  {gridref(la, lo)}  {la:.5f},{lo:.5f}  {n}  {x}")
     print("== ROAD ACCESS (bridleway meets public road)")
     for (la, lo), n in pts:
         print(f"  {gridref(la, lo)}  {la:.5f},{lo:.5f}  {', '.join(sorted(n))}")
