@@ -35,7 +35,7 @@ This file defines exactly what **documentMyHike** produces and how it's written.
    - **Verification box:** one orange box saying how the route was checked and what still needs checking on the day.
 2. **Leg directions.** One page if it fits at 8.2 pt or larger, otherwise two pages (the pack then has 6 pages). One table per leg, with columns Point · Grid ref · km · Instruction. Each leg heading reads "Leg n: FROM → TO · x.x km · nn m climb · nn min (nn walking + n for the climb) · effort".
 3. **Map.** The full-page map, with a caption naming each marker. A map more than twice as wide as it is tall (a long linear route) is turned sideways, and the caption says "NORTH is to the LEFT".
-4. **Safety, kit, emergency, opening and closing times, checkpoint log.** Two columns. Safety, kit and emergency go on the left. Opening and closing times and the log go on the right.
+4. **Safety notes, opening and closing times.** Two columns: the hike's safety notes on the left, opening and closing times and how they are worked out on the right. Kit is on the kit list, A&E and emergency contacts are in the leader-in-charge pack, and each team's times are on its team card and the score sheets, so none of them is repeated here.
 5. **Street View photos.** One row per location: 4 images, looking N, E, S and W, each row with a title and the capture date and source. This page is included only when `streetview.enabled` is true.
 
 Each section must fit its pages. The build script shrinks the font, down to a 7.8 pt minimum, before it lets a section overflow, and it reports any section that still overflows.
@@ -59,11 +59,11 @@ Written by `tools/staffing.py` on every build (`outputs.staffing`, default true)
 - **M1, M2 …** one crossing marshal per significant road crossing (rule 23). A checkpoint leader never doubles as a marshal.
 - **EMG** the emergency phone (not a person: Mobile is the number on the team cards, Name who carries it); **ITC** InTouch contact (the Purple Card's "designated InTouch contact": Group or District Lead Volunteer), on call; **LFA** lead first aider; **SR1, SR2** search & rescue drivers.
 
-Columns: ID · Role · Location · Grid ref · In place by · Until · Name · Mobile · Notes. Times match the leader pack's opening and closing times. The user edits Name, Mobile and Notes and writes under "## Planning notes". A rebuild keeps those (matched by ID); a role that disappears after a route change moves to "## Removed roles". Names filled in here appear in the leader pack's checkpoint log and on the website. The `.md` is the only local copy; `publish_site.py` renders it to a landscape PDF (`<slug>_staffing.pdf`) for the website at deploy time and never uploads the `.md`.
+Columns: ID · Role · Location · Grid ref · In place by · Until · Name · Mobile · Notes. Times match the leader pack's opening and closing times. The user edits Name, Mobile and Notes and writes under "## Planning notes". A rebuild keeps those (matched by ID); a role that disappears after a route change moves to "## Removed roles". Names filled in here appear in the checkpoint briefing, the leader-in-charge pack and on the website. The `.md` is the only local copy; `publish_site.py` renders it to a landscape PDF (`<slug>_staffing.pdf`) for the website at deploy time and never uploads the `.md`.
 
 ## Kit list (1 page)
 
-Wholly boilerplate: `boilerplate/kit-list.md`, built by `tools/kit_list.py` (`outputs.kit_list`, default true). The only hike value is the OS Explorer sheet, or sheets if the route crosses a sheet edge, looked up from the routed track by `tools/os_sheets.py` (see below). Sections: everyone wears, everyone carries, not allowed, each team carries. It must cover what the risk assessment promises (hi-vis, waterproofs and a spare warm layer, water, a team first aid kit, 2 survival bags, a phone with the emergency number). The team card and leader pack page 4 print the short version from `boilerplate/kit-summary.md`. There is no per-hike `kit:` list; `--check` warns if a hike still has one.
+Wholly boilerplate: `boilerplate/kit-list.md`, built by `tools/kit_list.py` (`outputs.kit_list`, default true). The only hike value is the OS Explorer sheet, or sheets if the route crosses a sheet edge, looked up from the routed track by `tools/os_sheets.py` (see below). Sections: everyone wears, everyone carries, not allowed, each team carries. It must cover what the risk assessment promises (hi-vis, waterproofs and a spare warm layer, water, a team first aid kit, 2 survival bags, a phone with the emergency number). It is the only kit list: the joining instructions point to it, and no other document repeats it. There is no per-hike `kit:` list; `--check` warns if a hike still has one.
 
 ## Timings: walking pace plus climb (Naismith's rule)
 
@@ -95,11 +95,11 @@ Built by `tools/scoring.py` from `boilerplate/score-sheet.md` and `master-points
 
 ## Joining instructions (1 page)
 
-For parents and young people, from `boilerplate/joining-instructions.md`, built by `tools/joining.py` (`outputs.joining_instructions`, default true). Every value comes from the hike or the code the other documents use: start and finish names, grid refs and what3words; team start time and interval; finish times (the first team's earliest arrival and the last team's latest arrival at the finish, the same as page 4); distance in km and miles and the climb; the OS map sheets; "phone when you leave the last checkpoint, about N minutes before the finish"; toilets; the short kit list and the kit list file; the leader in charge and the emergency phone from the staffing sheet; medical needs and a photo notice. Without `teams.first_start`, times are given as "2 h 46 min after the first team starts" and `--check` warns. Map-reading difficulty (`event.difficulty`) and challenge theme (`event.challenge_theme`) print only when set; both are pre-walk Defaults. Leader-facing location and parking notes are left out.
+For parents and young people, from `boilerplate/joining-instructions.md`, built by `tools/joining.py` (`outputs.joining_instructions`, default true). Every value comes from the hike or the code the other documents use: start and finish names, grid refs and what3words; team start time and interval; finish times (the first team's earliest arrival and the last team's latest arrival at the finish, the same as page 4); distance in km and miles and the climb; the OS map sheets; "phone when you leave the last checkpoint, about N minutes before the finish"; a pointer to the kit list file (the list itself is not repeated); the leader in charge and the emergency phone from the staffing sheet; medical needs and a photo notice. Without `teams.first_start`, times are given as "2 h 46 min after the first team starts" and `--check` warns. Map-reading difficulty (`event.difficulty`) and challenge theme (`event.challenge_theme`) print only when set; both are pre-walk Defaults. Leader-facing location and parking notes are left out.
 
 ## OS map sheets
 
-Never typed in or guessed: there is no `hike.map` field (`--check` warns if a hike still has one). `tools/os_sheets.py` looks up every point of the routed track in the OS Explorer sheet index (from the `osgb` package, installed with `python3 -m pip install --user osgb`) and picks the fewest sheets that cover the whole route, using the current OL number where the index also holds an old one (OL11, not 122). The leader pack summary line, the kit list, the team card and the website all print the result. The website uses the hike's GPX track.
+Never typed in or guessed: there is no `hike.map` field (`--check` warns if a hike still has one). `tools/os_sheets.py` looks up every point of the routed track in the OS Explorer sheet index (from the `osgb` package, installed with `python3 -m pip install --user osgb`) and picks the fewest sheets that cover the whole route, using the current OL number where the index also holds an old one (OL11, not 122). The leader pack summary line, the kit list, the joining instructions and the website print the result. The website uses the hike's GPX track.
 
 ## Pre-walk sheet (Markdown, plus a PDF to carry)
 
@@ -163,7 +163,7 @@ Wording in `boilerplate/lic-*.md`; `tools/lic_pack.py` fills in the hike's value
 
 ## Emergency care (A&E)
 
-`emergency.hospital` is the nearest A&E **that treats under-17s** (some, like Princess Royal in Haywards Heath, are 17 and over), printed as "A&E for young people" on page 4, the risk assessment, the leader-in-charge pack and the website. `emergency.extra` holds the nearest minor injuries unit or urgent treatment centre, with hours and ages, and any note (e.g. a nearer adults-only A&E). Every fact comes from nhs.uk or the hospital trust's own pages, never from memory: `emergency.sources` lists them and `emergency.checked` gives the date. `--check` warns when either is missing or the check is over 12 months old. Don't repeat hospital details or drive times elsewhere in the hike (risk assessment responses point to "A&E for young people").
+`emergency.hospital` is the nearest A&E **that treats under-17s** (some, like Princess Royal in Haywards Heath, are 17 and over), printed as "A&E for young people" in the leader-in-charge pack only (risk assessment responses refer to it by that name). `emergency.extra` holds the nearest minor injuries unit or urgent treatment centre, with hours and ages, and any note (e.g. a nearer adults-only A&E). Every fact comes from nhs.uk or the hospital trust's own pages, never from memory: `emergency.sources` lists them and `emergency.checked` gives the date. `--check` warns when either is missing or the check is over 12 months old. Don't repeat hospital details or drive times elsewhere in the hike (risk assessment responses point to "A&E for young people").
 
 ## Emergency number
 
@@ -175,9 +175,8 @@ The **EMG** row of the staffing sheet is the emergency phone: its Mobile is the 
 - **Start:** "START: <start name>, <grid ref>". This is the only route information on the card.
 - **How it works:** "At each checkpoint the leader gives you the grid reference of the next one. Plot it, plan your route, then go."
 - **Log table:** one row per checkpoint, with columns CP · Grid ref given to you · Time in · Time out · Hike points · Challenge points · Leader initials, then a totals row (see Scoring). The rows are numbered but not named, so the card gives nothing away.
-- **Kit list and safety rules:** in general terms, such as "you will cross roads: stop, gather, cross together".
-- **Emergency:** 999, plus boxes for the leaders' phone numbers.
-- **No map, route line, checkpoint names or directions.**
+- **Emergency:** "Call 999, give the grid reference", then the emergency number from the staffing sheet.
+- **Nothing else.** No map, route line, checkpoint names or directions, and no kit list or safety rules: the kit list goes out with the joining instructions and is checked before the start, and the safety notes are for leaders, on leader pack page 4. `--check` warns if a hike still has a `team_card.safety` list.
 
 ## Wording rules
 

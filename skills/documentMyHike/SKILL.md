@@ -51,9 +51,9 @@ Render the pages with `pdftoppm -r 70 -png <pdf> <scratchpad>/pg`, then Read eac
 - **Page 1:** the summary line; the toilet row in yellow; shared and foot-only rows in blue; a total row; leader-note boxes; an orange verification box.
 - **Page 2:** one table per leg; no table split badly across the page.
 - **Page 3:** the map shows every T-point and checkpoint, the markers are legible, and the caption is complete.
-- **Page 4:** opening times present, with closing times when `teams.count` is set; the checkpoint log.
+- **Page 4:** safety notes, and opening times with closing times when `teams.count` is set; no kit list, A&E or checkpoint log.
 - **Page 5:** four images per location, each with date and source.
-- **Team card:** the start grid ref only; numbered rows with no checkpoint names; team number, hike and challenge points columns (a dash where no challenge runs) and a totals row; 1 page.
+- **Team card:** the start grid ref only; numbered rows with no checkpoint names; team number, hike and challenge points columns (a dash where no challenge runs) and a totals row; the emergency number; no kit list or safety rules; 1 page.
 - **Staffing sheet** (`<slug>_staffing.md`): one row each for LIC, BOOK, FIN, EMG (the emergency phone), ITC (InTouch contact), LFA, SR1, SR2, every checkpoint (a shared CP is one row) and every crossing marshal; in-place times match page 4. The build keeps any Name, Mobile and Notes the user typed. Never overwrite or blank them by hand.
 - **Walk-to signs:** landscape, one per leg; each grid ref matches the "Give team" column on page 1; a place visited twice has a sign per visit, and its arrival direction agrees with the leader note.
 - **Checkpoint briefing:** page 1 is the general briefing; then one page per staffed place and per marshal. Times match the staffing sheet, grid refs to give match the signs, and road crossings are listed only where teams actually cross.

@@ -41,9 +41,11 @@ class KitList(unittest.TestCase):
         card = B.team_card(self.h, B.merged(self.h, B.load_settings()))
         self.assertNotIn("Something only this hike lists", card)
 
-    def test_team_card_shows_the_short_list_with_the_looked_up_map(self):
-        card = B.team_card(self.h, B.merged(self.h, B.load_settings()))   # no map typed in: looked up from the points
-        self.assertIn("2 survival bags", card); self.assertIn("OS Explorer OL11", card)
+    def test_the_kit_list_is_the_only_kit_list(self):
+        E = B.merged(self.h, B.load_settings()); E["teams"]["count"] = 8
+        T = B.timings(self.h, E)
+        for doc in (B.team_card(self.h, E), B.page_safety(self.h, E, T)):
+            self.assertNotIn("survival bags", doc); self.assertNotIn("Kit list", doc)
 
     def test_pdf_is_one_page(self):
         tmp = tempfile.mkdtemp(); self.addCleanup(shutil.rmtree, tmp)

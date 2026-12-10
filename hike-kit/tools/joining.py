@@ -7,7 +7,7 @@ Usage (build_docs.py runs it; this is for a quick look):
 Every value comes from the hike or from the same code as the other documents: start and finish
 grid refs and what3words, team start times and finish times (the leader pack's timings: the first
 team's earliest arrival and the last team's latest arrival at the finish), distance, climb, OS map
-sheets (os_sheets.py), the short kit list, and the emergency phone and leader in charge from the
+sheets (os_sheets.py), a pointer to the kit list, and the emergency phone and leader in charge from the
 staffing sheet. Without a first start time, times are given as time after the first team starts.
 Map-reading difficulty and challenge theme print only when set (event.difficulty,
 event.challenge_theme; both are on the pre-walk sheet's Defaults).
@@ -32,11 +32,9 @@ def ctx(h, hd, E, T):
     H = h["hike"]; slug = H["slug"]; cps = h["checkpoints"]; s, f = cps[0], cps[-1]
     teams = E["teams"] or {}; start = teams.get("first_start"); fin = T[-1]
     when = (lambda m: B.hm(m, start)) if start else after
-    import kit_list, os_sheets
+    import os_sheets
     maps = E.get("os_maps") or os_sheets.text(os_sheets.for_hike(h, hd))
     ev = h.get("event") or {}
-    toilets = [("the start" if c is s else "the finish" if c is f else f"{c['id']} {B.short(c)}")
-               for c in cps if c.get("toilets") and not (c is f and s.get("toilets") and s["grid_ref"] == f["grid_ref"])]
     return dict(hike_name=H["name"], date=str(H["date"]) if H.get("date") else "", section=H.get("section") or "",
                 start_name=B.short(s), start_grid=s["grid_ref"], start_w3w=s.get("w3w"),
                 finish_name=B.short(f), finish_grid=f["grid_ref"], finish_w3w=f.get("w3w"),
@@ -49,9 +47,8 @@ def ctx(h, hd, E, T):
                 climb_m=sum((E.get("climb_m") or {}).values()), maps=maps, to_finish=fin["leg_min"],
                 challenges=bool(B.challenge_cps(h)), challenge_theme=ev.get("challenge_theme") or "",
                 difficulty=ev.get("difficulty") or "",
-                kit=kit_list.summary_items(h, maps), kit_pdf=f"{slug}_kit_list.pdf",
-                lic=staffing.contact(hd, slug, "LIC")[0], emergency=staffing.emergency_number(hd, slug),
-                toilets=", ".join(toilets))
+                kit_pdf=f"{slug}_kit_list.pdf",
+                lic=staffing.contact(hd, slug, "LIC")[0], emergency=staffing.emergency_number(hd, slug))
 
 def check(h, hd, E, T):
     err, warn = [], []

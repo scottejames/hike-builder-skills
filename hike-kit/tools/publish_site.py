@@ -104,10 +104,6 @@ def hike_page(h, slug, have, hd):
                        for d in l.get("directions", []))
         o.append(f'<details><summary>Leg {i}: {l["from"]} → {l["to"]} · {md(l.get("effort", ""))}</summary><div class="wrap"><table>'
                  f'<tr><th>Point</th><th>Grid ref</th><th>km</th><th>Instruction</th></tr>{rows}</table></div></details>')
-    if h.get("safety"):
-        o.append("<h2>Safety</h2><ul>" + "".join(f"<li>{md(s)}</li>" for s in h["safety"]) + "</ul>")
-    em = h.get("emergency") or {}
-    if em.get("hospital"): o.append(f'<p><b>A&amp;E for young people:</b> {md(em["hospital"])}</p>')
     return page(H["name"], "\n".join(o), up="../")
 
 def build(ws, out):

@@ -191,13 +191,6 @@ safety:
 emergency:
   hospital: Royal Sussex County Hospital, Eastern Road, Brighton
 
-team_card:
-  safety:
-    - You will cross a busy road twice. An adult will be there each time. Stop, gather the whole team, and cross together when they tell you.
-    - Keep to one side of the track for bikes and horses.
-    - Close every gate behind you.
-    - Stay together. Never split the team.
-
 streetview:
   enabled: true
   images_dir: streetview

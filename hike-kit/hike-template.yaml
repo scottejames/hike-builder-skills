@@ -108,9 +108,6 @@ emergency:
   checked: null                # date the above was checked against the sources; --check warns when missing or over 12 months old
   sources: []                  # the NHS (nhs.uk) or hospital trust pages used
 
-team_card:
-  safety: []                 # in plain words for 10–14 year olds, with no place names
-
 risk_assessment:             # merged with <workspace>/risk-assessment.yaml into <slug>_risk_assessment.pdf
   assessor: null             # null prints a blank to fill in by hand
   date: null

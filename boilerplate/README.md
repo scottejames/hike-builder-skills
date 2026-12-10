@@ -14,7 +14,6 @@ The standard wording for hike documents (the checkpoint briefing, the leader-in-
 | `score-sheet.md` | `<slug>_score_sheets.pdf`: one page per checkpoint and the finish (a ready reckoner beside a row per team) |
 | `master-points.md` | `<slug>_master_points.pdf`: points available, rules, every team's totals and position |
 | `joining-instructions.md` | `<slug>_joining_instructions.pdf`: the one page for parents and young people |
-| `kit-summary.md` | The short kit list on the team card and leader pack page 4 |
 
 ## No copied procedures
 

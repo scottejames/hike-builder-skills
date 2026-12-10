@@ -2,7 +2,7 @@
 Values: hike_name, date, section, start_name, start_grid, start_w3w, same_place (the hike starts and finishes in one place),
 finish_name, finish_grid, finish_w3w, first_start, interval, earliest_finish, latest_finish, times_set (a start time is set),
 distance_km, distance_miles, climb_m, maps, to_finish (minutes from the last checkpoint to the finish), challenges (checkpoints run challenges),
-challenge_theme, difficulty, kit (the short kit list), kit_pdf (the kit list file name), lic, emergency, toilets (where teams can use a toilet)
+challenge_theme, difficulty, kit_pdf (the kit list file name), lic, emergency
 -->
 # Joining instructions: {{hike_name}}
 
@@ -30,13 +30,9 @@ Teams of young people walk the route on their own, finding their way from checkp
 
 {{#if challenges}}**Challenges:** each checkpoint runs a short team challenge, scored out of 20.{{/if}}{{#if challenge_theme}} Theme: {{challenge_theme}}.{{/if}}
 
-{{#if toilets}}**Toilets:** {{toilets}}.{{/if}}
-
 ## Kit
 
-{{kit}}
-
-The full kit list is in {{kit_pdf}}. A leader checks each team's kit before it starts.
+Everyone needs the kit on the kit list, {{kit_pdf}}, sent with these instructions. A leader checks each team's kit before it starts.
 
 ## Safety
 

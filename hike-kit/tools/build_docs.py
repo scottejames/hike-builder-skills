@@ -254,6 +254,17 @@ def get_route(h, hd, E, settings, refresh=False):
         print(f"Routing failed on the cached data ({e}); refreshing the cache once.")
         return get_route(h, hd, E, settings, refresh=True)
 
+def retired_fields(h, maps=""):
+    """Warnings for hike.yaml fields that are no longer used."""
+    w = []
+    if (h.get("route") or {}).get("climb_note"):
+        w.append("route.climb_note is no longer used: the climb is measured from OS Terrain 50 and added to every time; delete it")
+    if (h.get("team_card") or {}).get("safety"):
+        w.append("team_card.safety is no longer used: the team card carries only the team's log and the emergency number; delete it")
+    if (h.get("hike") or {}).get("map"):
+        w.append(f"hike.map is no longer used: the map sheets come from the route ({maps}); delete it")
+    return w
+
 def emergency_check(h, today=None):
     """Warnings for emergency details not checked against NHS / trust pages, or checked over 12 months ago."""
     import datetime
@@ -465,17 +476,10 @@ def page_legs(h, E, T, break_before=None):
     return cellp("\n".join(o))
 
 def page_safety(h, E, T, staff=None):
-    import kit_list  # imported here: it imports this module (via briefing)
-    staff = staff or {}
+    """Page 4: the route's safety notes and the checkpoint opening times. Kit is in the kit list and
+    emergency care in the leader-in-charge pack: one home for each fact."""
     teams = E["teams"]; start = teams.get("first_start"); P = E["pace"]; C = cpmap(h)
-    L = ['<h2 style="margin-top:0">Safety notes</h2><ul>' + "".join(f"<li>{md(s)}</li>" for s in h.get("safety", [])) + "</ul>",
-         '<h2>Kit list</h2><ul>' + "".join(f"<li>{md(s)}</li>" for s in kit_list.summary_items(h, os_maps(h, E))) + "</ul>"
-         + f'<p>Full kit list: {html.escape(h["hike"]["slug"])}_kit_list.pdf</p>']
-    em = h.get("emergency") or {}
-    eml = ["Follow the Scouts Purple Card (scouts.org.uk/emergencies); it is not repeated here."]
-    if em.get("hospital"): eml.append(f"A&amp;E for young people: {md(em['hospital'])}.")
-    for x in em.get("extra", []) or []: eml.append(md(x))
-    L.append('<h2>Emergency</h2><ul>' + "".join(f"<li>{x}</li>" for x in eml) + "</ul>")
+    L = ['<h2 style="margin-top:0">Safety notes</h2><ul>' + "".join(f"<li>{md(s)}</li>" for s in h.get("safety", [])) + "</ul>"]
     has_close = "close" in T[0]
     R = ['<h2 style="margin-top:0">Checkpoint opening times</h2>',
          '<table width="100%" border="1" cellspacing="0" cellpadding="2">']
@@ -521,29 +525,13 @@ def page_safety(h, E, T, staff=None):
             when = hm(go, start) if start else (f"{-go} min before the first start" if go < 0 else hm(go))
             expl.append(f'The {c["id"]} leader walks in (about {c["walk_in_min"]} min), so sets off by <b>{when}</b>.')
     R.append(f'<p class="small" style="margin:1mm 0 0 0">{" ".join(expl)}</p>')
-    R.append('<h2>Checkpoint log</h2><table width="100%" border="1" cellspacing="0" cellpadding="3">'
-             '<tr><th width="20%">CP</th><th>Leader / mobile</th><th width="19%">Team in</th><th width="19%">Team out</th></tr>')
-    seen = {}
-    for c in h["checkpoints"]:
-        sid = "/".join(sorted({c["id"], c.get("shared_with") or c["id"]}, key=lambda x: [x != c["id"], x]))
-        sid = next((k for k in staff if c["id"] in k.split("/")), sid)
-        lead = f'(same leader as {seen[c["shared_with"]]})' if c.get("shared_with") in seen else \
-               html.escape(staff.get({"START": "BOOK", "FINISH": "FIN"}.get(c["id"], sid), ""))
-        seen[c["id"]] = c["id"]
-        R.append(f'<tr><td height="22">{c["id"]}</td><td>{lead}</td><td></td><td></td></tr>')
-    R.append('</table><table width="100%" border="1" cellspacing="0" cellpadding="3" style="margin-top:2mm">'
-             + "".join(f'<tr><td width="40%" height="20"><b>{k}</b></td><td width="60%">{v}</td></tr>'
-                       for k, v in [("Date", html.escape(str(h["hike"].get("date") or ""))), ("Team name / size", ""), ("Start time", ""), ("Home contact", "")])
-             + "</table>")
     return ('<table width="100%" border="0" cellspacing="0" cellpadding="0"><tbody><tr><td width="50%" valign="top" style="padding-right:4mm">'
             + "\n".join(L) + '</td><td width="50%" valign="top">' + "\n".join(R) + "</td></tr></tbody></table>")
 
 def team_card(h, E, emergency=""):
-    import kit_list  # imported here: it imports this module (via briefing)
+    """The team's own record: who they are, where they start, the log with points, and the emergency
+    number. Kit is in the kit list; crossings are supervised by marshals."""
     cps = h["checkpoints"]; s = cps[0]; n = len(cps) - 2
-    tc = h.get("team_card") or {}
-    safety = tc.get("safety") or ["You will cross roads. Stop, gather the whole team, and cross together.",
-                                  "Close every gate behind you.", "Stay together. Never split the team."]
     ch = set(challenge_cps(h)); dash = '<td align="center">–</td>'
     chal = lambda c: "<td></td>" if c["id"] in ch else dash
     rows = "".join(f'<tr><td height="30"><b>{i}</b></td><td></td><td></td><td></td><td></td>{chal(cps[i])}<td></td></tr>' for i in range(1, n+1))
@@ -558,18 +546,9 @@ def team_card(h, E, emergency=""):
         '<h2>Your log</h2><table width="100%" border="1" cellspacing="0" cellpadding="4">'
         '<tr><th width="9%">CP</th><th width="25%">Grid ref given to you</th><th>Time in</th><th>Time out</th><th width="11%">Hike points</th>'
         '<th width="11%">Challenge points</th><th width="12%">Leader initials</th></tr>' + rows + "</table>",
-        '<p class="small">Hike points: 20 for each leg walked within the time allowed, less 1 a minute over. '
-        + ('Challenge points: out of 20 at each checkpoint with a challenge. ' if ch else '')
-        + 'The finish leader adds up the totals.</p>',
-        '<table width="100%" border="0" cellspacing="0" cellpadding="0"><tr><td width="50%" valign="top" style="padding-right:4mm">',
-        '<h2>Kit</h2><ul>' + "".join(f"<li>{md(k)}</li>" for k in kit_list.summary_items(h, os_maps(h, E))) + "</ul>",
-        '</td><td width="50%" valign="top">',
-        '<h2>Stay safe</h2><ul>' + "".join(f"<li>{md(k)}</li>" for k in safety) + "</ul>",
-        '</td></tr></table>',
         '<h2>Emergency</h2><p><b>Call 999.</b> Tell them the grid reference of the last checkpoint you passed.</p>',
         '<table width="100%" border="1" cellspacing="0" cellpadding="4">'
-        + box("Emergency number", f'<span style="font-size:150%"><b>{html.escape(emergency)}</b></span>' if emergency else "")
-        + box("Your leader's phone") + "</table>",
+        + box("Emergency number", f'<span style="font-size:150%"><b>{html.escape(emergency)}</b></span>' if emergency else "") + "</table>",
     ])
 
 # ---------------------------------------------------------------- walk-to signs
@@ -810,10 +789,7 @@ def main():
         err += e3; warn += w3
     import kit_list
     e5, w5 = kit_list.check(h, E["os_maps"]); err += e5; warn += w5
-    if (h.get("route") or {}).get("climb_note"):
-        warn.append("route.climb_note is no longer used: the climb is measured from OS Terrain 50 and added to every time; delete it")
-    if (h.get("hike") or {}).get("map"):
-        warn.append(f"hike.map is no longer used: the map sheets come from the route ({E['os_maps']}); delete it")
+    warn += retired_fields(h, E.get("os_maps", ""))
     import lic_pack
     if (h.get("outputs") or {}).get("lic_pack", True):
         try:
