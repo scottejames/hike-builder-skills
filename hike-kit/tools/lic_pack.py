@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""Leader-in-charge pack: contacts, safety plan, who calls whom, and a search log.
+"""Leader-in-charge pack: contacts, safety information (our people, places and numbers) and a search log.
 
 Usage (build_docs.py runs it; this is for a quick look):
   lic_pack.py HIKE_DIR        writes <slug>_lic_pack.pdf
 
 The wording is in <repo>/boilerplate/lic-*.md (see boilerplate/README.md); this module
-only supplies the hike's values. Names and mobiles come from the staffing sheet
+only supplies the hike's values. Procedures (emergencies, reporting, safeguarding) are the
+Scouts' own: the pack links to them and never copies them. Names and mobiles come from the staffing sheet
 (<slug>_staffing.md), so the contacts page lists exactly the roles on that sheet.
 """
 import sys; sys.dont_write_bytecode = True  # no __pycache__ next to the tools
@@ -17,7 +18,7 @@ import build_docs as B  # noqa: E402
 import briefing  # noqa: E402
 import staffing  # noqa: E402
 
-PAGES = ("lic-contacts.md", "lic-safety-plan.md", "lic-comms.md", "lic-search-log.md")
+PAGES = ("lic-contacts.md", "lic-safety-plan.md", "lic-search-log.md")
 
 def _who(rows, rid):
     r = rows.get(rid) or {}
@@ -47,12 +48,11 @@ def sections(h, hd, E, T, MT):
     base = dict(hike_name=H["name"], date=str(H["date"]) if H.get("date") else "",
                 offsets=not (E["teams"] or {}).get("first_start"),
                 lic=_who(rows, "LIC"), emergency=staffing.emergency_number(hd, slug),
-                pcc=_who(rows, "PCC"), lfa=_who(rows, "LFA"), sar=sar)
+                itc=_who(rows, "ITC"), lfa=_who(rows, "LFA"), sar=sar)
     return [
         ("lic-contacts.md", dict(base, contacts=contacts_table(roles, rows))),
         ("lic-safety-plan.md", dict(base, pickup=pickup, hospital=em.get("hospital"),
                                     minor_injuries=" ".join(em.get("extra") or []))),
-        ("lic-comms.md", base),
         ("lic-search-log.md", base),
     ]
 

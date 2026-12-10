@@ -29,7 +29,7 @@ A row whose cells are all empty prints as a tall row to write in.
 | 9 | | | | | | |
 | 10 | | | | | | |
 
-## Notes and decisions (999 called? Purple Card contact told? Parents told?)
+## Notes
 
 | |
 |---|

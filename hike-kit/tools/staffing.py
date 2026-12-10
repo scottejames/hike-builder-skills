@@ -7,7 +7,8 @@ Usage:
 Roles come from hike.yaml, one person each:
   LIC     Leader in charge
   EMG     Emergency phone: not a person. Mobile is the number printed on every team card; Name is who carries it
-  PCC     Purple Card contact: on call, away from the event, for a serious incident
+  ITC     InTouch contact (Group or District Lead Volunteer): on call, away from the event (the Purple Card's
+          "designated InTouch contact")
   LFA     Lead first aider
   SR1-2   Search & rescue drivers
   BOOK    Booking-in leader: runs the START, then books teams in at the finish
@@ -88,7 +89,7 @@ def roles(h, E, T, MT, hm):
              **{"Grid ref": F["grid_ref"], "In place by": t(by["FINISH"], "open"), "Until": until(by["FINISH"])}),
         dict(ID="EMG", Role="Emergency phone: the number on every team card. Mobile is its number, Name who carries it (usually the leader in charge)",
              Location="With the leader in charge", **{"Grid ref": "", "In place by": t(by["START"], "open"), "Until": "all teams finished"}),
-        dict(ID="PCC", Role="Purple Card contact: on call for a serious incident", Location="On call, away from the event",
+        dict(ID="ITC", Role="InTouch contact (Lead Volunteer), on call", Location="On call, away from the event",
              **{"Grid ref": "", "In place by": t(by["START"], "open"), "Until": "all teams finished"}),
         dict(ID="LFA", Role="Lead first aider", Location=f"Event base: {S['name']}, ready to drive to a casualty",
              **{"Grid ref": S["grid_ref"], "In place by": t(by["START"], "open"), "Until": "all teams finished"}),
@@ -137,7 +138,7 @@ def write(h, hd, E, T, MT, hm):
     lines = [f"# Staffing: {H['name']}", "",
              f"Date: {H.get('date') or 'not set'} · Teams: {ts.get('count') or 'not set'}, starting every {ts.get('start_interval_min', 0)} min"
              f" from {ts.get('first_start') or 'the first start (times below are offsets)'}", "",
-             f"**{people(R)} people needed:** leader in charge, Purple Card contact (on call), lead first aider, 2 search & rescue drivers, "
+             f"**{people(R)} people needed:** leader in charge, InTouch contact (on call), lead first aider, 2 search & rescue drivers, "
              f"booking-in leader (also runs the start), finish leader, "
              f"{n_cp} checkpoint leader{'s' if n_cp != 1 else ''} and {n_m} crossing marshal{'s' if n_m != 1 else ''} (rule 23). "
              "**EMG** is the emergency phone, not a person: its number goes on every team card.", "",

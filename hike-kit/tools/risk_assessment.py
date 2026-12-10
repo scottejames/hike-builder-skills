@@ -82,7 +82,7 @@ def body(h, base):
     o = [f'<h1>{html.escape(base.get("title", "Event Risk Assessment"))}: {html.escape(H["name"])}</h1>',
          f'<p class="sub">{html.escape(base.get("organisation", ""))} · {html.escape(H.get("area", ""))} · '
          f'{cps[-1]["km"]:.1f} km {H.get("type", "circular")} · {html.escape(H.get("section", ""))} · '
-         f'start {md(cps[0]["grid_ref"])}' + (f' · nearest A&amp;E: {md(em["hospital"])}' if em.get("hospital") else "") + "</p>",
+         f'start {md(cps[0]["grid_ref"])}' + (f' · A&amp;E for young people: {md(em["hospital"])}' if em.get("hospital") else "") + "</p>",
          '<table width="100%" border="1" cellspacing="0" cellpadding="4"><tr>'
          '<th>Person doing this RA</th><th>Date of RA</th><th>Date of next review</th><th>Date of event</th><th>Route pre-walked on</th></tr>'
          f'<tr><td height="22">{blank(ra.get("assessor"))}</td><td>{blank(ra.get("date"), 20)}</td>'

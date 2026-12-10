@@ -31,6 +31,11 @@ brief:                       # every interview answer, kept as given
 
 pace: {}                     # optional overrides: planning_kmh, fastest_kmh, slowest_kmh
 
+event:                       # all optional; each is a pre-walk Default
+  title: null                # front page title, e.g. "Training Hike" (default: the hike name)
+  difficulty: null           # map-reading difficulty for the joining instructions
+  challenge_theme: null      # challenge theme for the joining instructions
+
 checkpoint_challenges: true  # each checkpoint (not a 2nd visit) runs a challenge: rules in the briefing, a box
                              # on each checkpoint page, a row on the pre-walk, and stop time in the timings. false = none
 
@@ -97,9 +102,11 @@ road_crossings: []           # rule 23: one entry per significant road contact t
 
 safety: []                   # leader pack; name each road crossing and who supervises it
 emergency:
-  hospital: <nearest A&E, ending "(A&E)">
+  hospital: <nearest A&E that treats under-17s: name, road, town, postcode, hours>   # from NHS / trust pages, never from memory
   extra:
-    - "Nearest minor injuries unit: <name, road, town> (check opening hours on the day)."
+    - "Nearest minor injuries unit: <name, road, town, postcode, hours, ages> (check on the day)."
+  checked: null                # date the above was checked against the sources; --check warns when missing or over 12 months old
+  sources: []                  # the NHS (nhs.uk) or hospital trust pages used
 
 team_card:
   safety: []                 # in plain words for 10–14 year olds, with no place names
@@ -139,5 +146,6 @@ outputs:
   kit_list: true               # <slug>_kit_list.pdf: the standard kit list (boilerplate/kit-list.md); no per-hike kit
   score_sheets: true           # <slug>_score_sheets.pdf (one per checkpoint and the finish) + <slug>_master_points.pdf
   joining_instructions: true   # <slug>_joining_instructions.pdf: one page for parents and young people
+  cover: true                  # <slug>_cover.pdf: front page (logo.png in the workspace if there is one, title, date)
   staffing: true               # <slug>_staffing.md: who is needed where; you fill in names (kept on rebuild)
   prewalk: true                # <slug>_prewalk.md + .pdf: what to find out on the pre-walk; you fill in answers (kept on rebuild)

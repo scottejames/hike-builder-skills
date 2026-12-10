@@ -133,6 +133,7 @@ def defaults(h):
             ("interval", "Minutes between team starts", ts.get("start_interval_min")),
             ("challenges", "Checkpoint challenges", "on" if h.get("checkpoint_challenges") else "off")]
     ev = h.get("event") or {}
+    if not ev.get("title"): rows.append(("title", "Event title (front page), e.g. Training Hike", "the hike name"))
     if not ev.get("difficulty"): rows.append(("difficulty", "Map-reading difficulty (joining instructions)", "not mentioned"))
     if h.get("checkpoint_challenges") and not ev.get("challenge_theme"):
         rows.append(("theme", "Challenge theme (joining instructions)", "not mentioned"))

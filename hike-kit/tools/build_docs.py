@@ -21,7 +21,7 @@ Writes into HIKE_DIR (see hike-kit/documentation-style.md):
   <slug>_prewalk.md and .pdf (what to find out on the pre-walk; answers typed into the .md are kept; see prewalk.py),
   <slug>_signs.pdf (walk-to grid reference signs, one per leg),
   <slug>_checkpoint_briefing.pdf (staff briefing + a page per checkpoint and marshal, from boilerplate/; see briefing.py),
-  <slug>_lic_pack.pdf (contacts, safety plan, who calls whom, search log; see lic_pack.py), <slug>.gpx, <slug>_map.png
+  <slug>_lic_pack.pdf (contacts, safety information, search log; see lic_pack.py), <slug>.gpx, <slug>_map.png
 
 PDF pipeline (LibreOffice lessons): text pages are separate HTML files that
 use HTML table attributes (CSS borders are ignored) and are converted with
@@ -254,8 +254,24 @@ def get_route(h, hd, E, settings, refresh=False):
         print(f"Routing failed on the cached data ({e}); refreshing the cache once.")
         return get_route(h, hd, E, settings, refresh=True)
 
+def emergency_check(h, today=None):
+    """Warnings for emergency details not checked against NHS / trust pages, or checked over 12 months ago."""
+    import datetime
+    em = h.get("emergency") or {}; today = today or datetime.date.today()
+    if not em.get("hospital"): return ["emergency.hospital is empty: look up the nearest A&E that treats under-17s (nhs.uk)"]
+    when = em.get("checked")
+    if isinstance(when, str):
+        try: when = datetime.date.fromisoformat(when)
+        except ValueError: when = None
+    if not when or not em.get("sources"):
+        return ["emergency details not verified: check them against nhs.uk or the hospital trust, then set emergency.checked and emergency.sources"]
+    if (today - when).days > 365:
+        return [f"emergency details last checked {when}: over 12 months ago, check them again (hours and services change)"]
+    return []
+
 def check(h, hd, E, R):
     err, warn = [], []
+    warn += emergency_check(h)
     cps = h["checkpoints"]; ids = [c["id"] for c in cps]; C = cpmap(h)
     if ids[0] != "START" or ids[-1] != "FINISH": err.append("checkpoints must begin with START and end with FINISH")
     for c in cps:
@@ -456,9 +472,8 @@ def page_safety(h, E, T, staff=None):
          '<h2>Kit list</h2><ul>' + "".join(f"<li>{md(s)}</li>" for s in kit_list.summary_items(h, os_maps(h, E))) + "</ul>"
          + f'<p>Full kit list: {html.escape(h["hike"]["slug"])}_kit_list.pdf</p>']
     em = h.get("emergency") or {}
-    eml = ["<b>Emergency: 999 or 112.</b> Give the grid reference of the last checkpoint you passed.",
-           "The <b>OS Locate</b> or <b>what3words</b> app gives your exact position."]
-    if em.get("hospital"): eml.append(f"Nearest A&amp;E: {md(em['hospital'])}.")
+    eml = ["Follow the Scouts Purple Card (scouts.org.uk/emergencies); it is not repeated here."]
+    if em.get("hospital"): eml.append(f"A&amp;E for young people: {md(em['hospital'])}.")
     for x in em.get("extra", []) or []: eml.append(md(x))
     L.append('<h2>Emergency</h2><ul>' + "".join(f"<li>{x}</li>" for x in eml) + "</ul>")
     has_close = "close" in T[0]
@@ -894,6 +909,10 @@ def main():
             out = os.path.join(hd, f"{slug}_joining_instructions.pdf")
             n, _, jfs = joining.build(h, hd, E, T, out, tmp)
             print("wrote", out, f"({n} page{'s' if n != 1 else ''}, {jfs}pt)" + ("" if n == 1 else " WARNING: expected 1 page"))
+        if O.get("cover", True):
+            import cover
+            out = os.path.join(hd, f"{slug}_cover.pdf"); _, has_logo = cover.build(h, hd, out)
+            print("wrote", out, "(with logo)" if has_logo else "(no logo: put logo.png in the workspace to add one)")
         if O.get("risk_assessment", True) and ra_base is not None:
             out = os.path.join(hd, f"{slug}_risk_assessment.pdf")
             print("wrote", out, f"({RA.build(h, hd, out, ra_base)} pages)")

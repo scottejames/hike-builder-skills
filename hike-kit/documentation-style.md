@@ -11,9 +11,10 @@ This file defines exactly what **documentMyHike** produces and how it's written.
 | `<slug>_risk_assessment.pdf` | Event risk assessment: the group's base hazards plus this route's own risks (needs `risk-assessment.yaml` in the workspace) | 3–4, landscape |
 | `<slug>_signs.pdf` | Walk-to grid reference signs: one per leg, shown at the checkpoint teams leave from | one per leg, landscape |
 | `<slug>_checkpoint_briefing.pdf` | Staff briefing, then a page for each staffed place and each crossing marshal, with its site risk assessment | 1 + one per place + one per marshal |
-| `<slug>_lic_pack.pdf` | Leader-in-charge pack: contacts, safety plan, who calls whom, search log | 4 |
+| `<slug>_lic_pack.pdf` | Leader-in-charge pack: contacts, safety information, search log | 3 |
 | `<slug>_staffing.md` | Staffing sheet: one row per person needed, with columns for names, mobiles and notes that the user fills in | – |
 | `<slug>_kit_list.pdf` | The kit list, the same for every hike (`boilerplate/kit-list.md`); only the OS map sheet is filled in | 1 |
+| `<slug>_cover.pdf` | Front page: logo (if the workspace has one), event title, hike name, date, section. Put it in front of whichever pack you print | 1 |
 | `<slug>_joining_instructions.pdf` | For parents and young people: where and when, distance, map, collecting, kit, safety | 1 |
 | `<slug>_score_sheets.pdf` | A score sheet for each checkpoint after the start (each visit to a shared place has its own) and the finish | one per checkpoint |
 | `<slug>_master_points.pdf` | Every team's totals and position, with the points available worked out | 1 |
@@ -42,7 +43,7 @@ Each section must fit its pages. The build script shrinks the font, down to a 7.
 ## Risk assessment (landscape)
 
 - **Source:** the workspace `risk-assessment.yaml` (the group's base event RA, private) merged with the hike's `risk_assessment:` section. Built by `tools/risk_assessment.py`, which `build_docs.py` calls.
-- **Header:** title, a route summary line with the nearest A&E, and boxes for person doing the RA, date, next review, event date and pre-walk date (blank when not set, to fill in by hand).
+- **Header:** title, a route summary line with the A&E for young people, and boxes for person doing the RA, date, next review, event date and pre-walk date (blank when not set, to fill in by hand).
 - **Event hazards:** every base hazard with who is at risk and its controls. The fourth column holds this route's notes (`changes.<hazard id>`), shaded yellow, pointing to the route risks.
 - **Route-specific risks:** numbered R1, R2 and so on: hazard, who is at risk, controls. Name the place, the leg and the checkpoint. Cover roads walked and crossed, water, railways, foot-only checkpoints, exposure, steep ground, livestock, distance, and anything on the pre-walk list that affects safety.
 - **Sign-off:** Leader in Charge, signature and date.
@@ -56,7 +57,7 @@ Written by `tools/staffing.py` on every build (`outputs.staffing`, default true)
 - **FIN** finish leader.
 - **CP1, CP2 …** one checkpoint leader per checkpoint. A shared checkpoint (e.g. CP1/CP3) is one row.
 - **M1, M2 …** one crossing marshal per significant road crossing (rule 23). A checkpoint leader never doubles as a marshal.
-- **EMG** the emergency phone (not a person: Mobile is the number on the team cards, Name who carries it); **PCC** Purple Card contact, on call; **LFA** lead first aider; **SR1, SR2** search & rescue drivers.
+- **EMG** the emergency phone (not a person: Mobile is the number on the team cards, Name who carries it); **ITC** InTouch contact (the Purple Card's "designated InTouch contact": Group or District Lead Volunteer), on call; **LFA** lead first aider; **SR1, SR2** search & rescue drivers.
 
 Columns: ID · Role · Location · Grid ref · In place by · Until · Name · Mobile · Notes. Times match the leader pack's opening and closing times. The user edits Name, Mobile and Notes and writes under "## Planning notes". A rebuild keeps those (matched by ID); a role that disappears after a route change moves to "## Removed roles". Names filled in here appear in the leader pack's checkpoint log and on the website. The `.md` is the only local copy; `publish_site.py` renders it to a landscape PDF (`<slug>_staffing.pdf`) for the website at deploy time and never uploads the `.md`.
 
@@ -87,6 +88,10 @@ Built by `tools/scoring.py` from `boilerplate/score-sheet.md` and `master-points
 - **Score sheet**, one page per checkpoint after the start and the finish: a short header (the leg scored there, its time allowed in h:mm as walk + climb, how to work out time taken, when it scores 0), then **one table**. Its first two columns are the ready reckoner for that leg: time taken, starting at the time allowed ("0:34 or less") and going up a minute a row, beside hike points from 20 down to 1. The other columns are a team per row: team no., arrival, departure, hike points, challenge points (only where a challenge runs) and signed. At least 20 rows, so the reckoner is complete; team numbers 1 to `teams.count` (1–20 when it isn't set).
 - **Team card:** a team number box, and hike points and challenge points columns (a dash where no challenge runs, and on the finish row) with a totals row.
 - **Master points** (1 page): points available, worked out as 20 × legs + 20 × challenge checkpoints, never typed in; the rules; a row per team for hike points, challenge points, total and position. Equal totals share a position.
+
+## Front page (1 page)
+
+`tools/cover.py` (`outputs.cover`, default true) draws one A4 page, like the map page: the logo, then the event title (`event.title`, else the hike name) in very large type, the hike name under it when there's an event title, the date (or "Date to be confirmed") and the section. Nothing else. The logo is `logo.png` or `logo.jpg` in the workspace (the folder holding the hike folders), never in the repo: use only a logo your group is allowed to use. Without one the page is text only and the build says so. The event title is a pre-walk Default.
 
 ## Joining instructions (1 page)
 
@@ -122,7 +127,7 @@ A rebuild regenerates the rows but keeps every answer (matched by ID) and anythi
 | `leg<n>.<point>` | leg n's direction row for that point |
 | `safety<k>` | the k-th `safety` note |
 | `route` | `route.verification` |
-| `difficulty`, `theme` | `event.difficulty`, `event.challenge_theme` (joining instructions) |
+| `title`, `difficulty`, `theme` | `event.title` (front page), `event.difficulty`, `event.challenge_theme` (joining instructions) |
 | `challenge.<CP>` | that checkpoint's `challenge` (Challenge) and `challenge_kit` (Kit) |
 | `site.<ids>` (e.g. `site.CP1/CP3`) | `site_ra` of those checkpoints (Signal and Hazards → `hazards`, Landowner → `landowner`) |
 
@@ -144,14 +149,21 @@ The standard wording lives in `boilerplate/` at the top of the repo (see its REA
 - **Site risk assessment:** description, landowner, hazards, who is at risk, controls and comments from `site_ra`. The build adds what it knows: each supervised road crossing within `crossing_cover_m` of the place **along the route** (and who sees teams across), and "no vehicle access" for a foot-only place. Anything still unknown prints as an empty, taller box to fill in on the pre-walk.
 - **One page per crossing marshal** (`marshal-page.md`): road, grid ref, parking, times, and the marshal's job.
 
-## Leader-in-charge pack (portrait, 4 pages)
+## Scouts procedures are linked, never copied
+
+The documents carry only what is unique to this event: names, mobiles, the emergency phone, places, times and how our own checkpoints run. Procedures the Scouts own are not repeated: emergencies (the Purple Card, scouts.org.uk/emergencies), reporting incidents and near misses (scouts.org.uk/safetyreporting) and safeguarding (the Yellow Card). Where a document needs them it links to them in one line. A copy would go out of date when the Scouts change the card; a link doesn't. Exception: the team card keeps "Call 999, give the grid reference", because it is the only instruction a team carries. `test_lic_pack.py` checks that no procedure wording creeps back into `boilerplate/` or page 4.
+
+## Leader-in-charge pack (portrait, 3 pages)
 
 Wording in `boilerplate/lic-*.md`; `tools/lic_pack.py` fills in the hike's values. One font size for all pages.
 
 1. **Contacts:** the emergency phone number, then every role on the staffing sheet in its order, with name, mobile, where and times. Empty names and mobiles print as boxes to write in.
-2. **Safety plan:** who's on call (Purple Card contact, lead first aider, search & rescue drivers), the places a vehicle can reach (checkpoints with vehicle access, each place once), what to do when a team is late or lost, searching, injury (nearest A&E and minor injuries unit), stopping the hike, afterwards.
-3. **Who calls whom:** a table of what happens, who calls, and who they call.
-4. **Search log:** a blank form, one per missing team.
+2. **Safety information:** links to the Scouts procedures, then who's on call (InTouch contact, lead first aider, search & rescue drivers), the places a vehicle can reach (checkpoints with vehicle access, each place once), the A&E for young people and the minor injuries unit. No procedure.
+3. **Search log:** a blank form, one per missing team.
+
+## Emergency care (A&E)
+
+`emergency.hospital` is the nearest A&E **that treats under-17s** (some, like Princess Royal in Haywards Heath, are 17 and over), printed as "A&E for young people" on page 4, the risk assessment, the leader-in-charge pack and the website. `emergency.extra` holds the nearest minor injuries unit or urgent treatment centre, with hours and ages, and any note (e.g. a nearer adults-only A&E). Every fact comes from nhs.uk or the hospital trust's own pages, never from memory: `emergency.sources` lists them and `emergency.checked` gives the date. `--check` warns when either is missing or the check is over 12 months old. Don't repeat hospital details or drive times elsewhere in the hike (risk assessment responses point to "A&E for young people").
 
 ## Emergency number
 

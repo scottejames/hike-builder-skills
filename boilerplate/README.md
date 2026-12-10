@@ -8,14 +8,17 @@ The standard wording for hike documents (the checkpoint briefing, the leader-in-
 | `checkpoint-page.md` | One page per staffed place: start, each checkpoint (a place visited twice is one page) and finish |
 | `marshal-page.md` | One page per crossing marshal |
 | `lic-contacts.md` | Leader in charge pack, page 1: the emergency phone and every role on the staffing sheet with names and mobiles |
-| `lic-safety-plan.md` | Page 2: what to do when a team is late or lost, searching, injury, stopping the hike |
-| `lic-comms.md` | Page 3: who calls whom |
-| `lic-search-log.md` | Page 4: blank search log, one per missing team |
+| `lic-safety-plan.md` | Page 2: safety information: links to the Scouts procedures, who's on call, where a vehicle can reach, A&E |
+| `lic-search-log.md` | Page 3: blank search log, one per missing team |
 | `kit-list.md` | `<slug>_kit_list.pdf`: the full kit list (everyone wears, carries, not allowed, team kit). Only the map sheet changes per hike |
 | `score-sheet.md` | `<slug>_score_sheets.pdf`: one page per checkpoint and the finish (a ready reckoner beside a row per team) |
 | `master-points.md` | `<slug>_master_points.pdf`: points available, rules, every team's totals and position |
 | `joining-instructions.md` | `<slug>_joining_instructions.pdf`: the one page for parents and young people |
 | `kit-summary.md` | The short kit list on the team card and leader pack page 4 |
+
+## No copied procedures
+
+Wording here is only what's unique to our events. Never copy a Scouts procedure (the Purple Card, incident reporting, the Yellow Card) into a template: link to it (scouts.org.uk/emergencies, scouts.org.uk/safetyreporting). A test fails if known procedure wording appears.
 
 ## Template syntax
 

@@ -107,7 +107,7 @@ def hike_page(h, slug, have, hd):
     if h.get("safety"):
         o.append("<h2>Safety</h2><ul>" + "".join(f"<li>{md(s)}</li>" for s in h["safety"]) + "</ul>")
     em = h.get("emergency") or {}
-    if em.get("hospital"): o.append(f'<p><b>Nearest A&amp;E:</b> {md(em["hospital"])}</p>')
+    if em.get("hospital"): o.append(f'<p><b>A&amp;E for young people:</b> {md(em["hospital"])}</p>')
     return page(H["name"], "\n".join(o), up="../")
 
 def build(ws, out):

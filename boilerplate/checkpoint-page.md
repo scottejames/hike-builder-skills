@@ -69,6 +69,6 @@ Empty boxes are filled in on the pre-walk.
 ## At the finish
 
 - Collect every team card and note the finish time.
-- Make sure every young person leaves with an adult who is expected to collect them. Never be alone with one young person.
+- Make sure every young person leaves with an adult who is expected to collect them.
 - Phone the leader in charge when the last team is in.
 {{/if}}

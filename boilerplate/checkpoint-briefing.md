@@ -52,6 +52,5 @@ No start time is set yet, so times in this pack count from the first team's star
 
 ## Emergency
 
-- **Serious injury or incident:** call 999 first, giving the grid reference, then phone the leader in charge. The leader in charge follows the Scouts Purple Card procedure.
-- **Anything else:** phone the leader in charge on the emergency phone.
-- Never be alone with one young person.
+- Follow the Scouts' own procedures; they are not repeated here. Emergencies: the Purple Card, scouts.org.uk/emergencies. Safeguarding: the Yellow Card.
+- Then, or for anything else, phone the leader in charge on the emergency phone: **{{emergency}}**.

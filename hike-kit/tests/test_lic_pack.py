@@ -33,7 +33,7 @@ class Pack(unittest.TestCase):
 
     def test_support_roles_are_on_the_sheet_and_emg_is_not_a_person(self):
         ids = [r["ID"] for r in staffing.roles(self.h, self.E, self.T, self.MT, B.hm)]
-        for rid in ("LIC", "EMG", "PCC", "LFA", "SR1", "SR2"): self.assertIn(rid, ids)
+        for rid in ("LIC", "EMG", "ITC", "LFA", "SR1", "SR2"): self.assertIn(rid, ids)
         rows = staffing.roles(self.h, self.E, self.T, self.MT, B.hm)
         self.assertEqual(staffing.people(rows), len(rows) - 1)
 
@@ -54,12 +54,12 @@ class Pack(unittest.TestCase):
         self.assertIn("Emergency number", B.team_card(self.h, self.E))
 
     def test_contacts_page_lists_every_role_on_the_sheet(self):
-        self.fill("PCC", "Jo", "07700 900555")
+        self.fill("ITC", "Jo", "07700 900555")
         S = dict(lic_pack.sections(self.h, self.hd, self.E, self.T, self.MT))
         table = S["lic-contacts.md"]["contacts"]
         for r in staffing.roles(self.h, self.E, self.T, self.MT, B.hm): self.assertIn(f"**{r['ID']}**", table)
         self.assertIn("| Jo | 07700 900555 |", table)
-        self.assertEqual(S["lic-comms.md"]["pcc"], "Jo, 07700 900555")
+        self.assertEqual(S["lic-safety-plan.md"]["itc"], "Jo, 07700 900555")
 
     def test_pickup_points_are_places_a_vehicle_can_reach_once_each(self):
         p = dict(lic_pack.sections(self.h, self.hd, self.E, self.T, self.MT))["lic-safety-plan.md"]["pickup"]
@@ -75,9 +75,21 @@ class Pack(unittest.TestCase):
         self.assertIn('height="30"', html)                       # an empty cell is a box to write in
 
     @unittest.skipUnless(shutil.which("soffice") and shutil.which("pdfunite"), "needs LibreOffice and poppler")
-    def test_pdf_has_four_pages(self):
+    def test_pdf_has_three_pages(self):
         n, want, fs = lic_pack.build(self.h, self.hd, self.E, self.T, self.MT, os.path.join(self.hd, "out.pdf"), self.hd)
-        self.assertEqual((n, want), (4, 4))
+        self.assertEqual((n, want), (3, 3))
+
+    def test_no_scouts_procedure_is_copied(self):
+        """Procedures are the Scouts' own (Purple Card, Yellow Card, reporting): the documents link to them
+        and carry only this event's people, places and numbers."""
+        import glob
+        here = os.path.dirname(os.path.abspath(__file__))
+        text = " ".join(open(p).read() for p in glob.glob(os.path.join(here, "..", "..", "boilerplate", "*.md")))
+        text += B.page_safety(self.h, self.E, self.T)
+        for copied in ("call 999 first", "Never be alone with one young person", "ask for the police",
+                       "Send searchers in pairs", "Purple Card contact", "report it as Scouts rules require"):
+            self.assertNotIn(copied, text)
+        self.assertIn("scouts.org.uk/emergencies", text)
 
 
 if __name__ == "__main__":
