@@ -39,7 +39,7 @@ Each location needs 4 images in `<slug>/streetview/` named `<prefix>_h000.jpg`, 
 
 ## 4. Build
 
-Run `python3 hike-kit/tools/build_docs.py <slug>`. It writes the map, GPX, leader pack PDF, team card PDF, walk-to signs PDF, checkpoint briefing PDF, leader-in-charge pack PDF, kit list PDF, joining instructions PDF, score sheets and master points PDFs, risk assessment PDF, staffing sheet, pre-walk sheet (`.md` and `.pdf`) and check-in JSON (`<slug>_checkin.json`, for the hike check-in system). Read its output:
+Run `python3 hike-kit/tools/build_docs.py <slug>`. It writes the map, GPX, leader pack PDF, team card PDF, walk-to signs PDF, checkpoint briefing PDF, leader-in-charge pack PDF, kit list PDF, joining instructions PDF, score sheets and master points PDFs, risk assessment PDF, staffing sheet, pre-walk sheet (`.md` and `.pdf`) and hike data JSON (`<slug>_hikedata.json`, for the hike check-in system). Read its output:
 
 - **"OVERFLOW" for a section:** shorten that section's text in the YAML and rebuild. Don't add pages.
 - **Wrong page count:** the leader pack should have 5 pages, or 4 without Street View. The signs PDF has one page per leg, the briefing one page per section (general, each staffed place, each marshal), the leader-in-charge pack 3 pages, the score sheets one page per checkpoint after the start; the build warns if not.

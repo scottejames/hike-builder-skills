@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Check-in export: <slug>_checkin.json, the hike data the hike check-in system (CheckingIn) loads.
+"""Hike data export: <slug>_hikedata.json, the hike data the hike check-in system (CheckingIn) loads.
 
 Usage (build_docs.py writes it; this is for a quick look):
-  checkin.py HIKE_DIR        writes <slug>_checkin.json (climb from the <slug>.gpx the build wrote)
+  hikedata.py HIKE_DIR        writes <slug>_hikedata.json (climb from the <slug>.gpx the build wrote)
 
 Format (schema 1; CheckingIn docs/contracts.md section 1 is the contract):
   hike         {name, slug, date ("YYYY-MM-DD" or null), section}
@@ -61,7 +61,7 @@ def main():
     import yaml
     hd = os.path.abspath(sys.argv[1]); h = yaml.safe_load(open(os.path.join(hd, "hike.yaml")))
     E = B.add_climb_from_gpx(h, hd, B.merged(h, B.load_settings()))
-    print("wrote", write(h, E, B.timings(h, E), os.path.join(hd, f"{h['hike']['slug']}_checkin.json")))
+    print("wrote", write(h, E, B.timings(h, E), os.path.join(hd, f"{h['hike']['slug']}_hikedata.json")))
 
 if __name__ == "__main__":
     main()

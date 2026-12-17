@@ -22,7 +22,7 @@ Writes into HIKE_DIR (see hike-kit/documentation-style.md):
   <slug>_signs.pdf (walk-to grid reference signs, one per leg),
   <slug>_checkpoint_briefing.pdf (staff briefing + a page per checkpoint and marshal, from boilerplate/; see briefing.py),
   <slug>_lic_pack.pdf (contacts, safety information, search log; see lic_pack.py), <slug>.gpx, <slug>_map.png
-  <slug>_checkin.json (hike data for the hike check-in system; see checkin.py)
+  <slug>_hikedata.json (hike data for the hike check-in system; see hikedata.py)
 
 PDF pipeline (LibreOffice lessons): text pages are separate HTML files that
 use HTML table attributes (CSS borders are ignored) and are converted with
@@ -822,9 +822,9 @@ def main():
     map_png = os.path.join(hd, f"{slug}_map.png")
     render_map.render(track, markers(h), map_png); print("wrote", map_png)
     if O.get("gpx", True): gpx(h, track, os.path.join(hd, f"{slug}.gpx")); print("wrote", os.path.join(hd, f"{slug}.gpx"))
-    if O.get("checkin", True):  # hike data for the check-in system; leg times are the score sheets' time allowed
-        import checkin
-        print("wrote", checkin.write(h, E, T, os.path.join(hd, f"{slug}_checkin.json")))
+    if O.get("hikedata", True):  # hike data for the check-in system; leg times are the score sheets' time allowed
+        import hikedata
+        print("wrote", hikedata.write(h, E, T, os.path.join(hd, f"{slug}_hikedata.json")))
     staff = {}
     if O.get("staffing", True):  # editable sheet: names typed into it survive every rebuild
         import staffing

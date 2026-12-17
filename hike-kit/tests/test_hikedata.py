@@ -1,4 +1,4 @@
-"""The check-in export (<slug>_checkin.json for the hike check-in system).
+"""The check-in export (<slug>_hikedata.json for the hike check-in system).
 
 Uses the worked example (examples/ditchling-stanmer.yaml): 5 legs, CP1/CP3 a place visited twice.
 Climb is set by hand (no network): 0, 25, 60, 5 and 110 m on the five legs.
@@ -11,7 +11,7 @@ import yaml
 TOOLS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tools")
 sys.path.insert(0, TOOLS)
 import build_docs as B  # noqa: E402
-import checkin  # noqa: E402
+import hikedata  # noqa: E402
 import scoring  # noqa: E402
 
 EXAMPLE = os.path.join(TOOLS, "..", "examples", "ditchling-stanmer.yaml")
@@ -30,7 +30,7 @@ def example(on=True, **teams):
 class Shape(unittest.TestCase):
     def setUp(self):
         self.h, self.E, self.T = example()
-        self.d = checkin.data(self.h, self.E, self.T)
+        self.d = hikedata.data(self.h, self.E, self.T)
 
     def test_top_level(self):
         self.assertEqual(list(self.d), ["schema", "hike", "teams", "checkpoints", "legs"])
@@ -51,7 +51,7 @@ class Shape(unittest.TestCase):
     def test_challenge_follows_challenge_cps(self):
         self.assertEqual([c["id"] for c in self.d["checkpoints"] if c["challenge"]], B.challenge_cps(self.h))
         self.assertEqual([c["id"] for c in self.d["checkpoints"] if c["challenge"]], ["CP1", "CP2", "CP4"])
-        off = checkin.data(*example(on=False))
+        off = hikedata.data(*example(on=False))
         self.assertFalse(any(c["challenge"] for c in off["checkpoints"]))
 
     def test_one_leg_per_consecutive_pair(self):
@@ -71,18 +71,18 @@ class Shape(unittest.TestCase):
             self.assertEqual((l["walk_min"], l["climb_min"]), (s["walk"], s["climb"]))
 
     def test_date_and_first_start(self):
-        self.assertIsNone(checkin.data(*example(first_start=None))["teams"]["first_start"])
+        self.assertIsNone(hikedata.data(*example(first_start=None))["teams"]["first_start"])
         h, E, T = example(first_start="9:30"); h["hike"]["date"] = datetime.date(2027, 2, 13)
-        d = checkin.data(h, E, T)
+        d = hikedata.data(h, E, T)
         self.assertEqual((d["hike"]["date"], d["teams"]["first_start"]), ("2027-02-13", "09:30"))
-        self.assertEqual(checkin.data(*example(first_start=570))["teams"]["first_start"], "09:30")   # YAML 1.1 sexagesimal
+        self.assertEqual(hikedata.data(*example(first_start=570))["teams"]["first_start"], "09:30")   # YAML 1.1 sexagesimal
 
     def test_written_file(self):
         self.h["hike"]["name"] = "Ditchling – Stanmer"
         with tempfile.TemporaryDirectory() as d:
-            p = checkin.write(self.h, self.E, self.T, os.path.join(d, "x_checkin.json"))
+            p = hikedata.write(self.h, self.E, self.T, os.path.join(d, "x_hikedata.json"))
             with open(p, encoding="utf-8") as f: txt = f.read()
-        self.assertEqual(json.loads(txt), checkin.data(self.h, self.E, self.T))
+        self.assertEqual(json.loads(txt), hikedata.data(self.h, self.E, self.T))
         self.assertTrue(txt.startswith('{\n  "schema": 1,'))   # indent 2
         self.assertIn('"Ditchling – Stanmer"', txt)            # UTF-8, not \u escapes
 

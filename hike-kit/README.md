@@ -35,7 +35,7 @@ The tools, rules and templates behind the **/planAHike**, **/planFromGpx**, **/d
 | `lic_pack.py DIR` | Builds the leader-in-charge pack PDF (contacts, safety information, search log) from `boilerplate/lic-*.md` (`build_docs.py` runs it) |
 | `briefing.py DIR` | Builds the checkpoint briefing PDF from the `boilerplate/` templates and the hike's values (`build_docs.py` runs it) |
 | `scoring.py DIR` | Builds the score sheets and master points PDFs from `boilerplate/score-sheet.md` and `master-points.md` (`build_docs.py` runs it) |
-| `checkin.py DIR` | Writes `<slug>_checkin.json` for the hike check-in system: checkpoints, teams and leg times allowed, taken from the same timings as the score sheets (`build_docs.py` runs it) |
+| `hikedata.py DIR` | Writes `<slug>_hikedata.json` for the hike check-in system: checkpoints, teams and leg times allowed, taken from the same timings as the score sheets (`build_docs.py` runs it) |
 | `cover.py DIR` | Draws the front page PDF: workspace `logo.png` if present, event title, date (`build_docs.py` runs it) |
 | `joining.py DIR` | Builds the joining instructions PDF from `boilerplate/joining-instructions.md` (`build_docs.py` runs it) |
 | `kit_list.py DIR` | Builds the kit list PDF from `boilerplate/kit-list.md`, filling in only the map sheet (`build_docs.py` runs it) |

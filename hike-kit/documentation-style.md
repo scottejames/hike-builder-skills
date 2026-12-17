@@ -20,7 +20,7 @@ This file defines exactly what **documentMyHike** produces and how it's written.
 | `<slug>_master_points.pdf` | Every team's totals and position, with the points available worked out | 1 |
 | `<slug>_prewalk.md` / `.pdf` | Pre-walk sheet: only what is still unknown, to find out on the pre-walk. The user fills in the `.md`; the PDF is to print and carry. Not on the website | 2, landscape |
 | `<slug>.gpx` | Route track, checkpoints and turn points, for OS Maps import | – |
-| `<slug>_checkin.json` | Hike data for the hike check-in system: hike, teams, checkpoints in route order (with challenge flags) and each leg's walk, climb and time allowed, the same time allowed as the score sheets (`tools/checkin.py`, `outputs.checkin`, default true) | – |
+| `<slug>_hikedata.json` | Hike data for the hike check-in system: hike, teams, checkpoints in route order (with challenge flags) and each leg's walk, climb and time allowed, the same time allowed as the score sheets (`tools/hikedata.py`, `outputs.hikedata`, default true) | – |
 | `<slug>_map.png` | Contour map with checkpoint and turn markers | – |
 | `streetview/` | 4 Street View images per checkpoint location (N, E, S, W) | – |
 
