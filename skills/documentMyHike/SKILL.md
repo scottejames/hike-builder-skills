@@ -1,6 +1,6 @@
 ---
 name: documentMyHike
-description: Build the documentation for a planned scout hike from <workspace>/<slug>/hike.yaml - leader pack PDF, team card, walk-to signs, checkpoint briefing, leader-in-charge pack, kit list, joining instructions, score sheets and master points, risk assessment PDF, staffing sheet, pre-walk sheet, GPX, map and optional Street View photos - following hike-kit/documentation-style.md.
+description: Build the documentation for a planned scout hike from <workspace>/<slug>/hike.yaml - leader pack PDF, team card, walk-to signs, checkpoint briefing, leader-in-charge pack, kit list, joining instructions, score sheets and master points, risk assessment PDF, staffing sheet, pre-walk sheet, check-in JSON, GPX, map and optional Street View photos - following hike-kit/documentation-style.md.
 argument-hint: "<hike folder, e.g. ditchling-stanmer>"
 disable-model-invocation: true
 ---
@@ -39,7 +39,7 @@ Each location needs 4 images in `<slug>/streetview/` named `<prefix>_h000.jpg`, 
 
 ## 4. Build
 
-Run `python3 hike-kit/tools/build_docs.py <slug>`. It writes the map, GPX, leader pack PDF, team card PDF, walk-to signs PDF, checkpoint briefing PDF, leader-in-charge pack PDF, kit list PDF, joining instructions PDF, score sheets and master points PDFs, risk assessment PDF, staffing sheet and pre-walk sheet (`.md` and `.pdf`). Read its output:
+Run `python3 hike-kit/tools/build_docs.py <slug>`. It writes the map, GPX, leader pack PDF, team card PDF, walk-to signs PDF, checkpoint briefing PDF, leader-in-charge pack PDF, kit list PDF, joining instructions PDF, score sheets and master points PDFs, risk assessment PDF, staffing sheet, pre-walk sheet (`.md` and `.pdf`) and check-in JSON (`<slug>_checkin.json`, for the hike check-in system). Read its output:
 
 - **"OVERFLOW" for a section:** shorten that section's text in the YAML and rebuild. Don't add pages.
 - **Wrong page count:** the leader pack should have 5 pages, or 4 without Street View. The signs PDF has one page per leg, the briefing one page per section (general, each staffed place, each marshal), the leader-in-charge pack 3 pages, the score sheets one page per checkpoint after the start; the build warns if not.

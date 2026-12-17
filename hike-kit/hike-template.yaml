@@ -147,3 +147,4 @@ outputs:
   cover: true                  # <slug>_cover.pdf: front page (logo.png in the workspace if there is one, title, date)
   staffing: true               # <slug>_staffing.md: who is needed where; you fill in names (kept on rebuild)
   prewalk: true                # <slug>_prewalk.md + .pdf: what to find out on the pre-walk; you fill in answers (kept on rebuild)
+  checkin: true                # <slug>_checkin.json: checkpoints and leg times (= score sheets' time allowed) for the hike check-in system

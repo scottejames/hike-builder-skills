@@ -18,6 +18,7 @@ Claude Code skills for planning a **scout checkpoint hike** in Great Britain and
   - **score sheets** (one per checkpoint, with a ready reckoner for its leg) and a **master points sheet**: 20 hike points a leg less 1 a minute over the time allowed, and up to 20 for each checkpoint challenge
   - **a pre-walk sheet** (`<slug>_prewalk.md`, with a PDF to print): only what is still unknown (date, start time, every "check on the pre-walk" note, signal and landowner at each place) with sensible defaults for everything else. A blank answer means fine as written; rebuilds keep your answers. Not published
   - **a GPX file** for OS Maps
+  - **a check-in file** (`<slug>_checkin.json`): the checkpoints, teams and each leg's time allowed (the same as on the score sheets), for loading into a hike check-in system that tracks teams on the day. Turn it off with `outputs.checkin: false`
 - **`/publishHikes`** (optional) publishes every documented hike to a small password-protected website on AWS Amplify Hosting, so other leaders can view the routes and download the packs. It needs the AWS CLI and a one-off setup described in [`skills/publishHikes/SKILL.md`](skills/publishHikes/SKILL.md).
 
 The planning rules include toilets at halfway, no walking along roads, bridleways preferred, checkpoints a leader can drive to, and extra checkpoints where teams could get lost. They live in [`hike-kit/rules.md`](hike-kit/rules.md). The wording and layout of the documents is set in [`hike-kit/documentation-style.md`](hike-kit/documentation-style.md). Both files are yours to edit.
