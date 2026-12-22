@@ -6,7 +6,8 @@ Usage (build_docs.py runs it; this is for a quick look):
 
 Every value comes from the hike or from the same code as the other documents: start and finish
 grid refs and what3words, team start times and finish times (the leader pack's timings: the first
-team's earliest arrival and the last team's latest arrival at the finish), distance, climb, OS map
+team's earliest arrival, the last team's expected arrival at the planned pace and its latest,
+worst-case arrival at the finish), distance, climb, OS map
 sheets (os_sheets.py), a pointer to the kit list, and the emergency phone and leader in charge from the
 staffing sheet. Without a first start time, times are given as time after the first team starts.
 Map-reading difficulty and challenge theme print only when set (event.difficulty,
@@ -43,6 +44,9 @@ def ctx(h, hd, E, T):
                 times_set=bool(start),
                 earliest_finish=when(fin["earliest"]),
                 latest_finish=when(fin["latest"]) if "latest" in fin else "to be confirmed (it depends on the number of teams)",
+                # worst case above; expected = the last team at the planned pace (leader pack Plan column)
+                expected_finish=when((teams["count"] - 1) * (teams.get("start_interval_min") or 0) + fin["planned"])
+                                if teams.get("count") else "",
                 distance_km=f"{f['km']:.1f}", distance_miles=f"{f['km'] / KM_PER_MILE:.1f}",
                 climb_m=sum((E.get("climb_m") or {}).values()), maps=maps, to_finish=fin["leg_min"],
                 challenges=bool(B.challenge_cps(h)), challenge_theme=ev.get("challenge_theme") or "",

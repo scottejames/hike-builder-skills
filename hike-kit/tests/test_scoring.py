@@ -109,8 +109,25 @@ class Joining(unittest.TestCase):
         h, E, T = example(); E["teams"]["first_start"] = "09:30"; E["os_maps"] = "OS Explorer OL11 Brighton & Hove"
         p = self.page(h, E, T)
         self.assertIn(f"First team about {B.hm(T[-1]['earliest'], '09:30')}", p)
-        self.assertIn(f"last team by about {B.hm(T[-1]['latest'], '09:30')}", p)
+        self.assertIn(f"by {B.hm(T[-1]['latest'], '09:30')} at the latest if teams are slow", p)
         self.assertNotIn("Times are still to be confirmed", p)
+
+    def test_expected_finish_is_the_last_team_at_the_planned_pace(self):
+        # The latest finish is a worst case (slowest pace, longest stops); parents also see the expected time:
+        # the last team's start plus the planned time (leader pack Plan column).
+        h, E, T = example(); E["teams"]["first_start"] = "09:30"; E["os_maps"] = "x"
+        n, iv = E["teams"]["count"], E["teams"]["start_interval_min"]
+        expected = (n - 1) * iv + T[-1]["planned"]
+        self.assertTrue(T[-1]["earliest"] < expected < T[-1]["latest"])
+        self.assertEqual(joining.ctx(h, self.hd, E, T)["expected_finish"], B.hm(expected, "09:30"))
+        self.assertIn(f"last team expected about {B.hm(expected, '09:30')}, and by {B.hm(T[-1]['latest'], '09:30')} "
+                      "at the latest if teams are slow", self.page(h, E, T))
+
+    def test_no_expected_finish_without_a_team_count(self):
+        h, E, T = example(); E["teams"]["count"] = None; T = B.timings(h, E); E["os_maps"] = "x"
+        p = self.page(h, E, T)
+        self.assertNotIn("expected about", p)
+        self.assertIn("last team by about to be confirmed", p)
 
     def test_difficulty_and_theme_only_when_set(self):
         h, E, T = example(); E["os_maps"] = "x"

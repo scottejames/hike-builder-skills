@@ -1,6 +1,6 @@
 <!--
 Values: hike_name, date, section, start_name, start_grid, start_w3w, same_place (the hike starts and finishes in one place),
-finish_name, finish_grid, finish_w3w, first_start, interval, earliest_finish, latest_finish, times_set (a start time is set),
+finish_name, finish_grid, finish_w3w, first_start, interval, earliest_finish, expected_finish (last team at the planned pace; empty without a team count), latest_finish (worst case), times_set (a start time is set),
 distance_km, distance_miles, climb_m, maps, to_finish (minutes from the last checkpoint to the finish), challenges (checkpoints run challenges),
 challenge_theme, difficulty, kit_pdf (the kit list file name), lic, emergency
 -->
@@ -17,7 +17,7 @@ Teams of young people walk the route on their own, finding their way from checkp
 | **Start** | {{start_name}}, grid reference {{start_grid}}, what3words {{start_w3w}} |
 | **Finish** | {{finish_name}}, grid reference {{finish_grid}}, what3words {{finish_w3w}} |
 | **Team starts** | {{first_start}}, one team every {{interval}} minutes. Your leader will tell you your team's start time. |
-| **Finish times** | First team about {{earliest_finish}}; last team by about {{latest_finish}}. |
+| **Finish times** | First team about {{earliest_finish}}; {{#if expected_finish}}last team expected about {{expected_finish}}, and by {{latest_finish}} at the latest if teams are slow.{{/if}}{{#unless expected_finish}}last team by about {{latest_finish}}.{{/unless}} |
 | **Distance** | {{distance_km}} km ({{distance_miles}} miles), with about {{climb_m}} m of climb |
 | **Map** | {{maps}} |
 
